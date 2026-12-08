@@ -1,10 +1,11 @@
 # LeadBase RE
 
-> **Confidential.** Shared for hiring evaluation only. See [LICENSE](LICENSE).
+> **Portfolio project.** You're welcome to look around and run it, but please don't copy or reuse the code.
+> This is the public version. The full app is available on request.
 
-LeadBase RE is a web app for people who find and work off-market real estate deals. This is the public version:
-it has Build a List and the Deal Analyzer. The other parts (CRM, Dialer, texting and email, Contracts, teams and
-reports) are still in the menus, and open a short note: "Available in the full version, on request."
+LeadBase RE is a web app for people who find and work off-market real estate deals. This version has Build a List and
+the Deal Analyzer. The other parts (CRM, Dialer, texting and email, Contracts, teams and reports) are still in the
+menus, and open a short note: "Available in the full version, on request."
 
 ![Landing page](docs/screenshots/home.jpg)
 
@@ -34,12 +35,18 @@ reports) are still in the menus, and open a short note: "Available in the full v
 ```
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py createsuperuser
 python manage.py import_properties sample_properties.csv
 python manage.py runserver
 ```
 
+Log in at http://127.0.0.1:8000 with the account you made in `createsuperuser`.
+
 Without `DJANGO_SECRET_KEY` the app runs in debug mode, and emails are printed in the terminal. The sample CSV is
-made-up data. `.env.example` lists every setting.
+made-up data.
+
+The map tiles need a free CARTO key. Copy `.env.example` to `.env` and fill in `CARTO_API_KEY`. Every other setting
+is optional. See `.env.example` for the full list.
 
 ## Tests
 
@@ -59,5 +66,5 @@ docs/              DEPLOY.md
 
 ## License
 
-Copyright © 2026 the LeadBase RE authors. All rights reserved. Shared for viewing and evaluation only; see
-[LICENSE](LICENSE).
+Copyright © 2026 the LeadBase RE authors. All rights reserved. You may view it and run it on your own computer to
+evaluate it; see [LICENSE](LICENSE).
