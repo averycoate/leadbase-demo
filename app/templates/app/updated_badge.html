@@ -1,0 +1,3 @@
+{% if property.unseen_changes %}
+    <span class="updated-badge" tabindex="0" data-tooltip="{{ property.unseen_summary }}">Updated<span class="sr-only">: {{ property.unseen_summary }}</span></span>
+{% endif %}

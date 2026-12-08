@@ -1,0 +1,16 @@
+.pr-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.pr-form, .pr-side { padding: 24px; border: 1px solid var(--border-faint); border-radius: 8px; background: var(--surface); }
+.pr-form label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; color: var(--text); font-size: 14px; font-weight: 600; }
+.pr-form input, .pr-form select, .pr-form textarea { padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-low); color: var(--text-strong); font: inherit; font-size: 15px; }
+.pr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.pr-form label { min-width: 0; }
+.pr-form input, .pr-form select, .pr-form textarea { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; }
+.pr-form .err { color: var(--danger-text); font-size: 13px; font-weight: 500; }
+.pr-form small { color: var(--text-quiet); font-size: 12.5px; font-weight: 500; }
+.pr-side h2 { margin: 0 0 10px; color: var(--text-strong); font-size: 18px; }
+.pr-side p, .pr-side li { color: var(--text); font-size: 14px; line-height: 1.6; }
+.pr-side ul { margin: 0 0 12px; padding-left: 18px; }
+.pr-side a { color: var(--accent-text); }
+.pr-sent { padding: 24px; border: 1px solid var(--accent-border); border-radius: 8px; background: var(--surface-button); color: var(--accent-pale); }
+.pr-sent h2 { margin: 0 0 8px; color: var(--text-strong); }
+@media (max-width: 860px) { .pr-wrap, .pr-grid { grid-template-columns: 1fr; } }

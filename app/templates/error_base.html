@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <title>{% block title %}{% endblock %} | LeadBase RE</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: #171511; color: #f0efed; font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+        .box { max-width: 440px; }
+        .logo { margin-bottom: 28px; color: #fff; font-size: 22px; font-weight: 800; text-decoration: none; display: inline-block; }
+        .logo span { color: #b8902c; }
+        .code { color: #b8902c; font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -2px; }
+        h1 { margin: 12px 0 10px; font-size: 24px; }
+        p { color: #c0bdb6; font-size: 15px; line-height: 1.6; }
+        .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+        a.btn { padding: 11px 18px; border: 1px solid #413e38; border-radius: 8px; color: #e9e8e7; font-weight: 600; text-decoration: none; }
+        a.btn.primary { border-color: #99720f; background: #99720f; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <a class="logo" href="/">LeadBase<span> RE</span></a>
+        <div class="code">{% block code %}{% endblock %}</div>
+        <h1>{% block heading %}{% endblock %}</h1>
+        <p>{% block message %}{% endblock %}</p>
+        <div class="actions"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="javascript:history.back()">Go back</a></div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--surface-sunken); color: var(--text-bright); font-family: "Inter", sans-serif; }
+.app-page { max-width: 980px; margin: 0 auto; padding: 48px 24px 72px; }
+.app-hero { display: flex; align-items: center; gap: 22px; margin-bottom: 30px; }
+.app-hero img { flex: 0 0 auto; width: 84px; height: 84px; border-radius: 8px; box-shadow: 0 10px 30px rgba(var(--shadow-rgb), 0.4); }
+.app-hero h1 { margin: 0 0 6px; font-size: 32px; }
+.app-hero p { margin: 0; color: var(--text-soft); font-size: 16px; line-height: 1.6; }
+.install-now { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 28px; padding: 16px 18px; border: 1px solid var(--accent-border); border-radius: 8px; background: var(--surface-mid); }
+.install-now[hidden] { display: none; }
+.install-now p { flex: 1 1 260px; margin: 0; color: var(--accent-pale); font-size: 14px; line-height: 1.5; }
+.install-btn { padding: 11px 18px; border: 0; border-radius: 8px; background: var(--accent); color: #1c1606; font: inherit; font-weight: 700; cursor: pointer; }
+.installed { margin: 0 0 28px; padding: 14px 16px; border: 1px solid var(--success-border); border-radius: 8px; background: var(--success-bg); color: var(--success-text); font-size: 14px; }
+.installed[hidden] { display: none; }
+.platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.platform { padding: 22px; border: 1px solid var(--border-faint); border-radius: 8px; background: var(--surface); }
+.platform.mine { border-color: var(--accent); }
+.platform h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 18px; }
+.platform .browser { margin: 0 0 14px; color: var(--text-muted); font-size: 13px; }
+.platform ol { margin: 0; padding-left: 20px; color: var(--text); font-size: 14px; line-height: 1.7; }
+.platform li + li { margin-top: 6px; }
+.platform strong { color: var(--text-strong); }
+.mine-tag { padding: 2px 8px; border-radius: 6px; background: var(--surface-high); color: var(--accent-text); font-size: 11px; font-weight: 700; }
+.mine-tag[hidden] { display: none; }
+.app-notes { margin-top: 28px; padding: 20px 22px; border: 1px solid var(--border-faint); border-radius: 8px; background: var(--page); }
+.app-notes h2 { margin: 0 0 10px; font-size: 17px; }
+.app-notes ul { margin: 0; padding-left: 20px; color: var(--text-soft); font-size: 14px; line-height: 1.7; }
+@media (max-width: 860px) { .platforms { grid-template-columns: 1fr; } .app-hero h1 { font-size: 26px; } .app-hero img { width: 64px; height: 64px; border-radius: 8px; } }

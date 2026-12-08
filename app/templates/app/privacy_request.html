@@ -1,0 +1,59 @@
+{% extends "app/public_base.html" %}
+{% load static %}
+{% block title %}Privacy requests{% endblock %}
+{% block seo %}{% include "app/seo_head.html" with seo_title="Privacy requests | LeadBase RE" share="contact" seo_description="Ask what information LeadBase RE has about you, or ask us to correct or delete it. Property owners and users can both make a request." %}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'app/pages/privacy-request.css' %}">{% endblock %}
+{% block content %}
+<h1>Privacy requests</h1>
+<p class="pub-lead">See, correct or delete what LeadBase RE has about you. No account needed.</p>
+<div class="pr-wrap">
+    {% if sent %}
+    <div class="pr-sent" role="status">
+        <h2>We got your request.</h2>
+        <p>We'll email {% if sent_email %}<strong class="text-white">{{ sent_email }}</strong>{% else %}you{% endif %} to confirm it's you, then answer within 45 days. Check your spam folder if it doesn't arrive.</p>
+        <p><a class="text-white" href="{% url 'privacy' %}">Read the Privacy Policy</a></p>
+    </div>
+    {% else %}
+    <form method="post" class="pr-form" novalidate>
+        {% csrf_token %}
+        {% if errors.form %}<p class="err" role="alert">{{ errors.form }}</p>{% endif %}
+        <div class="pr-grid">
+            <label>Your full name<input type="text" name="name" value="{{ form.name }}" maxlength="120" autocomplete="name" required>{% if errors.name %}<span class="err">{{ errors.name }}</span>{% endif %}</label>
+            <label>Email<input type="email" name="email" value="{{ form.email }}" maxlength="254" autocomplete="email" required>{% if errors.email %}<span class="err">{{ errors.email }}</span>{% endif %}</label>
+        </div>
+        <label>I am
+            <select name="who">
+                {% for key, label in who %}
+                    <option value="{{ key }}" {% if form.who == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>I'd like you to
+            <select name="ask">
+                {% for key, label in asks %}
+                    <option value="{{ key }}" {% if form.ask == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <div class="pr-grid">
+            <label>Property address <small>(property owners: the property that's yours)</small><input type="text" name="address" value="{{ form.address }}" maxlength="200" autocomplete="street-address">{% if errors.address %}<span class="err">{{ errors.address }}</span>{% endif %}</label>
+            <label>State you live in <small>(optional)</small><input type="text" name="state" value="{{ form.state }}" maxlength="40" autocomplete="address-level1"></label>
+        </div>
+        <label>Anything else we should know <small>(optional)</small><textarea name="details" rows="4" maxlength="3000">{{ form.details }}</textarea></label>
+        {% include "app/honeypot.html" %}
+        <button type="submit" class="pub-btn">Send request</button>
+    </form>
+    {% endif %}
+    <aside class="pr-side">
+        <h2>How this works</h2>
+        <ul>
+            <li>We'll email you to confirm the request is really from you (or from someone you've authorized).</li>
+            <li>We answer within the time your state's law allows, and explain how to appeal if we say no.</li>
+            <li>We don't charge for requests and won't treat you differently for making one.</li>
+        </ul>
+        <h2>Stop calls or texts from a user</h2>
+        <p>LeadBase RE users contact owners themselves. Reply <strong>STOP</strong> to a text or tell the caller, and they have to stop. You can also join the National Do Not Call Registry at donotcall.gov.</p>
+        <p>More in our <a href="{% url 'privacy' %}">Privacy Policy</a>.</p>
+    </aside>
+</div>
+{% endblock %}

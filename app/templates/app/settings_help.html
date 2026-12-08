@@ -1,0 +1,11 @@
+{% extends "app/settings_base.html" %}
+{% block title %}Tour{% endblock %}
+{% block content %}
+<h1>Tour</h1>
+<p class="subtitle">Get your bearings.</p>
+<section class="card s-card" aria-labelledby="tourHeading">
+    <h2 id="tourHeading">Welcome tour</h2>
+    <p class="s-help">The quick walk-through that opened when you first logged in.</p>
+    <a class="btn btn-primary" href="?tour=1">Replay the tour</a>
+</section>
+{% endblock %}

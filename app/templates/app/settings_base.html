@@ -1,0 +1,58 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}Settings{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+    <link rel="stylesheet" href="{% static 'app/settings.css' %}">
+    {% block extra_css %}{% endblock %}
+    {% block section_styles %}{% endblock %}
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+    <main class="page-container">
+        {% with current=request.resolver_match.url_name %}
+        <div class="settings-layout">
+            <nav class="settings-nav" aria-label="Settings sections">
+                <span class="nav-group">You</span>
+                <a href="{% url 'settings' %}" {% if current == "settings" %}aria-current="page"{% endif %}>Account</a>
+                <a href="{% url 'settingsgeneral' %}" {% if current == "settingsgeneral" %}aria-current="page"{% endif %}>General</a>
+                <a href="{% url 'settingssecurity' %}" {% if current == "settingssecurity" %}aria-current="page"{% endif %}>Security</a>
+                <span class="nav-group">Pages</span>
+                <a href="{% url 'settingsdeals' %}" {% if current == "settingsdeals" %}aria-current="page"{% endif %}>Deal Analyzer</a>
+                <span class="nav-group">Help</span>
+                <a href="{% url 'settingshelp' %}" {% if current == "settingshelp" %}aria-current="page"{% endif %}>Tour</a>
+                <span class="nav-group">Legal</span>
+                <a href="{% url 'settingslegal' %}" {% if current == "settingslegal" %}aria-current="page"{% endif %}>Terms &amp; privacy</a>
+                <span class="nav-group">Data</span>
+                <a href="{% url 'deleteaccount' %}" class="danger-link" {% if current == "deleteaccount" %}aria-current="page"{% endif %}>Delete account</a>
+            </nav>
+            <div class="settings-main">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+        {% endwith %}
+    </main>
+    <script>
+        (() => {   // phones: show the current section in the sideways menu (scrolls only the menu, not the page)
+            const here = document.querySelector('.settings-nav a[aria-current="page"]');
+            const nav = here && here.closest(".settings-nav");
+            if (nav && window.innerWidth <= 860) nav.scrollLeft = here.offsetLeft - (nav.clientWidth - here.offsetWidth) / 2;
+        })();
+        // Computers: the side menu is never taller than the part of the screen it's in, so its own
+        // scroll always reaches the bottom (even before the page scrolls, or when the page is short).
+        (() => {
+            const nav = document.querySelector(".settings-nav");
+            if (!nav) return;
+            function fit() {
+                if (window.innerWidth <= 860) { nav.style.maxHeight = ""; return; }
+                const top = Math.max(16, nav.getBoundingClientRect().top);
+                nav.style.maxHeight = Math.max(160, window.innerHeight - top - 16) + "px";
+            }
+            fit();
+            window.addEventListener("scroll", fit, { passive: true });
+            window.addEventListener("resize", fit);
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+    {% include "app/footer.html" %}
+{% endblock %}

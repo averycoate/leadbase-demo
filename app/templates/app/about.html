@@ -1,0 +1,75 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}About{% endblock %}
+{% block fonts %}{% endblock %}
+{% block head %}
+        {% include "app/seo_head.html" with seo_title="About LeadBase RE" share="about" seo_description="Built by investors who do this every day: one app to find owners, call and text them, track every lead and run the numbers, instead of five." %}
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'app/pages/about.css' %}">
+{% endblock %}
+{% block page %}
+
+    {% include "app/navbar.html" %}
+
+        <main class="about-container">
+
+            <div class="about-box">
+
+                <h1>About <span>LeadBase RE</span></h1>
+
+                <p class="about-lead">Built by investors who do this every day.</p>
+
+                <p>
+                    LeadBase RE comes from people who work real estate deals for a living. We've pulled the lists, made
+                    the calls, negotiated with sellers, and closed deal after deal. We know what it takes, because it's
+                    what we do.
+                </p>
+
+                <p>
+                    Along the way, we realized the tools were a pain. One subscription to find owners, another to skip
+                    trace them, another to track them, another to call, another to text, a spreadsheet to figure out the
+                    offer, and another to sign the contract. Five or more logins and bills, and leads getting lost between them. We knew there had to be a better way, so we built it.
+                </p>
+
+                <p>
+                    LeadBase RE covers that whole process: finding owners with a reason to sell, calling and texting them,
+                    keeping notes on each conversation, running the numbers and signing the contract. This version has
+                    Build a List and the Deal Analyzer; the rest is available in the full version, on request.
+                </p>
+
+                <div class="about-section">
+                    <h2>Who it's for</h2>
+                    <p>
+                        Anyone serious about real estate. If you're brand new, the built-in guide walks you through your
+                        first deal step by step. If you're experienced, you get everything you use every day, without
+                        paying for five or more different subscriptions.
+                    </p>
+                </div>
+
+                <div class="about-section">
+                    <h2>What to expect</h2>
+                    <p>
+                        Anyone can do this with steady effort. Your first deal can take a while, and you get better with
+                        every call.
+                        No hidden fees, ever, and your leads and data always belong to you.
+                    </p>
+                </div>
+
+                <div class="about-section">
+                    <h2>Your next deal <span>starts here</span></h2>
+                    <p>
+                        The sellers are out there, and most of them are one good conversation away from a deal. We built
+                        the tools. The rest is up to you.
+                    </p>
+                    <p class="about-contact">
+                        Questions, ideas, or something not working? <a href="{% url 'contact' %}">Get in touch</a>. We read every message.
+                    </p>
+                </div>
+
+            </div>
+
+        </main>
+{% include "app/footer.html" %}
+{% endblock %}

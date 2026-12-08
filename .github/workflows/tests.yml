@@ -1,0 +1,21 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -r requirements-live.txt
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python -m pip install ruff && ruff check . && ruff format --check .
+      - run: python manage.py test app --parallel 1
+      - run: python -m pip install pip-audit && pip-audit -r requirements-live.txt
+      - run: DJANGO_SECRET_KEY=ci-only-not-secret-0123456789abcdefghijklmnopqrstuvwxyz DJANGO_ALLOWED_HOSTS=example.com EMAIL_HOST=smtp.example.com python manage.py check --deploy --fail-level ERROR

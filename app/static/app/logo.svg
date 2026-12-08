@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>LeadBase RE</title>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#b8860b"/>
+  <path d="M15 31 L32 16 L49 31" stroke="#fffaf0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 29 V43 H43 V29" stroke="#fffaf0" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="13" y="48" width="38" height="5.5" rx="2.75" fill="#fffaf0"/>
+</svg>

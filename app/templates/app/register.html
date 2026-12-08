@@ -1,0 +1,61 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}Create Account{% endblock %}
+{% block stylesheets %}{% endblock %}
+{% block head %}
+        {% include "app/seo_head.html" with seo_title="Create your LeadBase RE account" seo_description="Make a free account and try Build a List and the Deal Analyzer on sample data." %}
+        {# Same design as login.html #}
+        <link rel="stylesheet" href="{% static 'app/pages/register.css' %}">
+{% endblock %}
+{% block page %}
+
+        <div class="login-container">
+
+            <div class="logo">
+                LeadBase<span> RE</span>
+            </div>
+
+            <h1>Create Your Account</h1>
+            <p>Start finding and organizing properties.</p>
+
+            {% for error in form.non_field_errors %}
+                <p class="login-error" role="alert">{{ error }}</p>
+            {% endfor %}
+
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <input
+                            type="{% if 'password' in field.name %}password{% elif field.name == 'email' %}email{% else %}text{% endif %}"
+                            id="{{ field.id_for_label }}"
+                            name="{{ field.html_name }}"
+                            {% if 'password' not in field.name %}value="{{ field.value|default:'' }}" autocomplete="{% if field.name == 'email' %}email{% else %}username{% endif %}"{% else %}autocomplete="new-password"{% endif %}
+                            {% if field.errors %}aria-invalid="true" aria-describedby="{{ field.id_for_label }}-error"{% endif %}
+                            {% if forloop.first and not form.errors %}autofocus{% endif %}
+                            {% if field.field.required %}required{% endif %}
+                        >
+                        {% for error in field.errors %}
+                            <div class="field-error" id="{{ field.id_for_label }}-error">{{ error }}</div>
+                        {% endfor %}
+                        {% if field.name == "password1" %}{% include "app/password_rules.html" %}{% elif field.help_text and not field.errors %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+
+                <label class="agree-line"><input type="checkbox" name="agree" {% if request.POST.agree %}checked{% endif %} required>
+                    <span>I agree to the <a href="{% url 'terms' %}" target="_blank" rel="noopener">Terms of Service</a> and <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+                {% if turnstile_key %}<div class="cf-turnstile mb-12" data-sitekey="{{ turnstile_key }}" data-theme="dark" data-size="flexible"></div>{% endif %}
+                <button type="submit" class="login-button">Create Account</button>
+            </form>
+
+            <div class="register-link">
+                Already have an account? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Log in</a>
+            </div>
+
+        </div>
+
+        {% if turnstile_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
+{% endblock %}

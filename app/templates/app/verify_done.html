@@ -1,0 +1,15 @@
+{% extends "app/auth_base.html" %}
+{% block title %}{% if problem %}Link problem{% else %}Email confirmed{% endif %}{% endblock %}
+{% block content %}
+{% if problem %}
+    <h1>That link didn't work</h1>
+    <p>{{ problem }}</p>
+{% elif changed %}
+    <h1>Email changed</h1>
+    <p>Your LeadBase RE account now uses {{ changed }}.</p>
+{% else %}
+    <h1>Email confirmed</h1>
+    <p>Thanks! Your account is ready. Log in to start looking around.</p>
+{% endif %}
+<a class="login-button" href="{% url 'login' %}">Log in</a>
+{% endblock %}

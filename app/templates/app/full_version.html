@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}{{ feature }}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/pages/full-version.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+    <main class="full-version">
+        <h1>{{ feature }}</h1>
+        <p>Available in the full version, on request.</p>
+        <p class="full-version-links">
+            <a class="primary-button" href="{% url 'listbuilder' %}">Build a List</a>
+            <a class="secondary-button" href="{% url 'dealnew' %}">Deal Analyzer</a>
+        </p>
+    </main>
+    {% include "app/footer.html" %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "app/settings_base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<h1>Delete account</h1>
+
+{% if prefs.delete_after %}
+    <section class="card s-card danger-card">
+        <h2>Your account is scheduled to be deleted</h2>
+        <p class="s-help">On <strong>{{ prefs.delete_after|date:"l, F j, Y \a\t g:i A" }}</strong> your account and everything in it will be erased. Until then everything works normally, and you can change your mind.</p>
+        <form method="POST" action="{% url 'cancelaccountdeletion' %}" class="s-actions mt-0">{% csrf_token %}<button class="btn btn-primary">Cancel deletion and keep my account</button></form>
+    </section>
+    <section class="card s-card">
+        <h2>Don't want to wait?</h2>
+        <p class="s-help">Enter your password to delete everything right now. This can't be undone.</p>
+        {% if request.GET.wrong %}<p class="notice error" role="alert">That's not your password.</p>{% endif %}
+        <form method="POST" action="{% url 'deleteaccountnow' %}" class="m-row delete-now-form">
+            {% csrf_token %}
+            <div class="field delete-password"><label for="nowPassword">Password</label><input class="text-input" type="password" id="nowPassword" name="password" autocomplete="current-password" required></div>
+            <button class="btn btn-danger" data-confirm="Delete your account and all your data right now? This cannot be undone.">Delete everything now</button>
+        </form>
+    </section>
+{% elif not step %}
+    <p class="subtitle">This permanently erases your account and everything you've built in it.</p>
+    <section class="card s-card danger-card">
+        <h2>What gets deleted</h2>
+        <ul class="steps-list">
+            <li>Your login and settings</li>
+            <li>{{ analyses }} deal analys{{ analyses|pluralize:"is,es" }} and your saved searches</li>
+        </ul>
+        <p class="s-help">The property records themselves aren't yours (they're the shared database everyone searches), so they stay.</p>
+        <h2 class="mt-6">How it works</h2>
+        <ol class="steps-list">
+            <li>Confirm with your password, your username and a typed phrase.</li>
+            <li>Your account is scheduled for deletion in {{ grace_days }} days. You can cancel any time before then; nothing is erased until the {{ grace_days }} days are up.</li>
+        </ol>
+        <div class="s-actions"><a class="btn btn-danger" href="?step=2">Continue</a></div>
+    </section>
+{% else %}
+    <p class="subtitle">Last step. Your account will be scheduled for deletion in {{ grace_days }} days; you can cancel until then.</p>
+    {% if errors %}<p class="notice error" role="alert">Check the highlighted fields.</p>{% endif %}
+    <form method="POST" class="card s-card danger-card" autocomplete="off">
+        {% csrf_token %}
+        <div class="confirm-box">
+            <div class="s-grid">
+                <div class="field{% if errors.password %} has-error{% endif %}"><label for="password">Your password</label><input class="text-input" type="password" id="password" name="password" autocomplete="current-password">{% if errors.password %}<span class="field-error">{{ errors.password }}</span>{% endif %}</div>
+                <div class="field{% if errors.username %} has-error{% endif %}"><label for="username">Type your username ({{ user.username }})</label><input class="text-input" id="username" name="username" autocapitalize="off" spellcheck="false">{% if errors.username %}<span class="field-error">{{ errors.username }}</span>{% endif %}</div>
+                <div class="field{% if errors.phrase %} has-error{% endif %}"><label for="phrase">Type <strong>{{ phrase }}</strong></label><input class="text-input" id="phrase" name="phrase" spellcheck="false">{% if errors.phrase %}<span class="field-error">{{ errors.phrase }}</span>{% endif %}</div>
+            </div>
+            <label class="check-line mt-14"><input type="checkbox" name="understand"> I understand that after {{ grace_days }} days my account and all its data are erased for good and can't be recovered.</label>
+            {% if errors.understand %}<span class="field-error">{{ errors.understand }}</span>{% endif %}
+        </div>
+        <div class="s-actions"><a class="btn" href="{% url 'settings' %}">Never mind</a><button class="btn btn-danger">Schedule account deletion</button></div>
+    </form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "app/auth_base.html" %}
+{% block title %}Logged in somewhere else{% endblock %}
+{% block content %}
+    <h1>You're logged in somewhere else</h1>
+    <p>Your account is logged in on {% if other.device %}<strong>{{ other.device }}</strong>{% else %}another device{% endif %}{% if count > 1 %} and {{ count|add:"-1" }} more{% endif %}, last active {{ other.last_seen|timesince }} ago.</p>
+    <p>An account can be used in one place at a time. Continuing will log you out everywhere else.</p>
+    <form method="POST" action="{% url 'loginelsewhere' %}">
+        {% csrf_token %}
+        <button type="submit" name="action" value="continue" class="login-button">Continue and log out everywhere else</button>
+    </form>
+    <form method="POST" action="{% url 'loginelsewhere' %}">
+        {% csrf_token %}
+        <div class="register-link"><button type="submit" name="action" value="cancel" class="link-button">Cancel</button></div>
+    </form>
+    <p class="register-link">Need more people on your account? Give each person their own login from Settings → Team.</p>
+{% endblock %}

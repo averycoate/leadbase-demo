@@ -1,0 +1,109 @@
+<div class="tour-backdrop" id="tour" data-done-url="{% url 'tourdone' %}" data-auto="{% if show_tour %}1{% endif %}" hidden>
+    <div class="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+        <form id="tourCsrf" hidden>{% csrf_token %}</form>
+        <button type="button" class="tour-close" data-tour="skip" aria-label="Close the tour">×</button>
+        <p class="tour-count" aria-live="polite"><span id="tourStep">1</span> of <span id="tourTotal"></span></p>
+
+        <section data-step>
+            <h2 id="tourTitle">Welcome to LeadBase RE{% if user.first_name %}, {{ user.first_name }}{% endif %}</h2>
+            <p>Find properties worth a look, then run the numbers before you make an offer.</p>
+            <p>The <span class="ai-tag">✦&nbsp;AI</span> tag marks features that can do the work for you.</p>
+        </section>
+
+        <section data-step hidden>
+            <h2>1. Find</h2>
+            <p><strong>Build a List</strong> searches properties by location, equity and distress (vacant, pre-foreclosure, tax delinquent…). Save a search to run it again later.</p>
+            <p><span class="gem">{% include "app/icon.html" with name="gem" %}</span> marks properties other investors rarely search.</p>
+            <a class="tour-link" href="{% url 'listbuilder' %}">Open Build a List</a>
+        </section>
+
+        <section data-step hidden>
+            <h2>2. Run the numbers</h2>
+            <p>The <strong>Deal Analyzer</strong> shows the most you can offer, and every result shows how it was worked out.</p>
+            <p>The Dialer, CRM, Marketing and Contracts are in the menu too: they're available in the full version, on request.</p>
+            <p>Replay this tour from <strong>Settings → Tour</strong>.</p>
+            <a class="btn btn-primary tour-guide" href="{% url 'dealnew' %}" data-tour="finish-link">Open the Deal Analyzer</a>
+        </section>
+
+        <div class="tour-actions">
+            <button type="button" class="tour-skip" data-tour="skip">Skip tour</button>
+            <span class="tour-spacer"></span>
+            <button type="button" class="tour-btn" data-tour="back">Back</button>
+            <button type="button" class="tour-btn tour-primary" data-tour="next">Next</button>
+        </div>
+    </div>
+</div>
+<script>
+(() => {
+    const root = document.getElementById("tour");
+    if (!root) return;
+    const steps = Array.from(root.querySelectorAll("[data-step]"));
+    const next = root.querySelector('[data-tour="next"]');
+    const back = root.querySelector('[data-tour="back"]');
+    const KEY = "leadbase.tour.step";
+    let index = 0;
+    let opener = null;
+    function remember(step) { try { if (step === null) sessionStorage.removeItem(KEY); else sessionStorage.setItem(KEY, String(step)); } catch (e) {} }
+    function remembered() { try { const v = sessionStorage.getItem(KEY); return v === null ? null : parseInt(v, 10) || 0; } catch (e) { return null; } }
+    document.getElementById("tourTotal").textContent = steps.length;
+
+    function show(i) {
+        index = Math.max(0, Math.min(steps.length - 1, i));
+        remember(index);
+        steps.forEach((step, n) => { step.hidden = n !== index; });
+        document.getElementById("tourStep").textContent = index + 1;
+        back.hidden = index === 0;
+        next.textContent = index === steps.length - 1 ? "Finish" : (index === 0 ? "Show me around" : "Next");
+        const heading = steps[index].querySelector("h2");
+        if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+    }
+
+    function markDone() {
+        try {   // keepalive: the page may be closing
+            fetch(root.dataset.doneUrl, { method: "POST", headers: { "X-CSRFToken": LeadBase.csrf(), "Accept": "application/json" }, keepalive: true });
+        } catch (e) {}
+    }
+
+    function close() {
+        markDone();
+        remember(null);
+        root.hidden = true;
+        document.body.classList.remove("tour-open");
+        document.removeEventListener("keydown", onKey);
+        if (opener && opener.focus) opener.focus();
+        // Drop ?tour=1 so a reload doesn't reopen it.
+        const url = new URL(location.href);
+        if (url.searchParams.has("tour")) { url.searchParams.delete("tour"); history.replaceState(null, "", url); }
+    }
+
+    function onKey(event) {
+        if (event.key === "Escape") { close(); return; }
+        if (event.key === "Tab") {   // keep focus inside the dialog
+            const focusable = Array.from(root.querySelectorAll("a[href], button:not([hidden])")).filter(el => el.offsetParent !== null);
+            if (!focusable.length) return;
+            const first = focusable[0], last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+    }
+
+    root.addEventListener("click", event => {
+        const action = event.target.closest("[data-tour]");
+        if (!action) return;
+        const what = action.dataset.tour;
+        if (what === "skip") close();
+        else if (what === "back") show(index - 1);
+        else if (what === "next") { if (index === steps.length - 1) close(); else show(index + 1); }
+        else if (what === "finish-link") { markDone(); remember(null); }
+    });
+
+    const saved = remembered();
+    const asked = new URLSearchParams(location.search).get("tour") === "1";
+    if (!asked && saved === null && !root.dataset.auto) return;
+    opener = document.activeElement;
+    root.hidden = false;
+    document.body.classList.add("tour-open");
+    document.addEventListener("keydown", onKey);
+    show(asked ? 0 : (saved || 0));
+})();
+</script>

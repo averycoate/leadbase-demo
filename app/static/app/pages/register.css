@@ -1,0 +1,124 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background-color: var(--surface-sunken);
+    color: var(--text-bright);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background-color: var(--surface);
+    border: 1px solid var(--border-faint);
+    border-radius: 8px;
+}
+.logo {
+    text-align: center;
+    color: var(--text-strong);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 35px;
+}
+.logo span {
+    color: var(--accent-strong);
+}
+.login-container h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+    text-align: center;
+}
+.login-container p {
+    color: var(--text-soft);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+.form-group {
+    margin-bottom: 20px;
+}
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 9px;
+}
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-strong);
+    font-size: 14px;
+    outline: none;
+}
+.form-group input:focus {
+    border-color: var(--accent);
+}
+.login-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    background-color: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #1c1606;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+.invite-note { margin: -12px 0 22px; padding: 10px 12px; border: 1px solid var(--success-border); border-radius: 8px; background: var(--success-bg); color: var(--success-note); font-size: 14px; text-align: center; line-height: 1.5; }
+.ref-box { margin: 0 0 14px; text-align: left; }
+.ref-box summary { color: var(--accent-text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.ref-box[open] summary { margin-bottom: 10px; }
+.agree-line { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 16px; color: var(--text); font-size: 13px; line-height: 1.5; text-align: left; }
+.agree-line input { margin-top: 3px; accent-color: var(--accent); }
+.agree-line a { color: var(--accent-text); }
+.login-button:hover {
+    background-color: var(--accent-dark);
+}
+.register-link {
+    margin-top: 25px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--text-soft);
+}
+.register-link a {
+    color: var(--accent-strong);
+    text-decoration: none;
+}
+.register-link a:hover {
+    color: var(--accent-text-soft);
+}
+.login-error {
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    border: 1px solid var(--alert-border);
+    border-radius: 6px;
+    background: var(--danger-surface);
+    color: var(--danger-text);
+    font-size: 14px;
+}
+.field-error {
+    margin-top: 7px;
+    color: var(--danger-text);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.field-help {
+    margin-top: 7px;
+    padding-left: 16px;
+    color: var(--text-faint);
+    font-size: 12px;
+    line-height: 1.5;
+}

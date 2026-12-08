@@ -1,0 +1,17 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    {% include "app/pwa_head.html" %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="darkreader-lock">
+    <title>{% block title %}{% endblock %}{% block title_suffix %} | LeadBase RE{% endblock %}</title>
+    {% block stylesheets %}<link rel="stylesheet" href="{% static 'app/style.css' %}">{% endblock %}
+    {% block fonts %}<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">{% endblock %}
+    {% block head %}{% endblock %}
+</head>
+<body{% block body_attrs %}{% endblock %}>
+{% block page %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% load static %}<section class="ai-box ai-search" data-ai-search data-page="{{ page }}" data-keep="{{ keep|default:'' }}" aria-labelledby="aiSearchTitle{{ page }}">
+    {% csrf_token %}
+    <div class="ai-head">
+        <h2 id="aiSearchTitle{{ page }}">Describe what you're looking for</h2>
+    </div>
+    <form class="ai-row" data-ai-search-form>
+        <input class="ai-input" name="text" maxlength="500" autocomplete="off" aria-label="Describe what you're looking for"
+               placeholder="e.g. absentee owners in Columbus worth $150k–$350k with signs of distress">
+        <button class="ai-button" type="submit">Find it</button>
+    </form>
+    <div class="ai-result" data-ai-search-result hidden>
+        <p class="ai-result-label">I'll look for:</p>
+        <p class="ai-summary" data-ai-summary></p>
+        <p class="ai-warn" data-ai-could-not hidden></p>
+        <div class="ai-actions">
+            <a class="ai-button" data-ai-go href="#">Search</a>
+            <button class="ai-link" type="button" data-ai-edit>Change it</button>
+        </div>
+    </div>
+    <p class="ai-error" data-ai-error role="alert" hidden></p>
+    <p class="ai-test" data-ai-test hidden></p>
+</section>
+<script src="{% static 'app/ai.js' %}"></script>
+<script>
+    (() => {
+        // the box just above this script; a page can have more than one, and the newest is the last so far
+        const box = [...document.querySelectorAll("[data-ai-search]")].pop();
+        const form = box.querySelector("[data-ai-search-form]");
+        const result = box.querySelector("[data-ai-search-result]");
+        const error = box.querySelector("[data-ai-error]");
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+            const text = form.text.value.trim();
+            if (!text) { form.text.focus(); return; }
+            const button = form.querySelector("button");
+            error.hidden = true; result.hidden = true;
+            LeadBaseAI.busy(button, true);
+            LeadBaseAI.post("{% url 'aifilters' %}", { text: text, page: box.dataset.page })
+                .then(answer => {
+                    box.querySelector("[data-ai-summary]").textContent = answer.summary;
+                    const couldNot = box.querySelector("[data-ai-could-not]");
+                    couldNot.textContent = answer.could_not ? "Couldn't do: " + answer.could_not : "";
+                    couldNot.hidden = !answer.could_not;
+                    const keep = box.dataset.keep;
+                    box.querySelector("[data-ai-go]").href = answer.url + (keep ? (answer.url.indexOf("?") < 0 ? "?" : "&") + keep : "");
+                    LeadBaseAI.note(box.querySelector("[data-ai-test]"), answer);
+                    result.hidden = false;
+                    box.querySelector("[data-ai-go]").focus();
+                })
+                .catch(e => { error.textContent = e.message; error.hidden = false; })
+                .finally(() => { LeadBaseAI.busy(button, false); });
+        });
+        box.querySelector("[data-ai-edit]").addEventListener("click", () => {
+            result.hidden = true; form.text.focus(); form.text.select();
+        });
+    })();
+</script>

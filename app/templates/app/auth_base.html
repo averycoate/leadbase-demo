@@ -1,0 +1,14 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block stylesheets %}{% endblock %}
+{% block fonts %}{% endblock %}
+{% block head %}
+        <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'app/auth.css' %}">
+{% endblock %}
+{% block page %}
+        <div class="login-container">
+            <div class="logo"><a href="{% url 'landing_page' %}">LeadBase<span> RE</span></a></div>
+            {% block content %}{% endblock %}
+        </div>
+{% endblock %}

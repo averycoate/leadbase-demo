@@ -1,0 +1,136 @@
+{% extends "app/settings_base.html" %}
+{% load static %}
+{% block title %}Security{% endblock %}
+{% block section_styles %}
+<link rel="stylesheet" href="{% static 'app/pages/settings-security.css' %}">
+{% endblock %}
+{% block content %}
+<h1>Security</h1>
+<p class="subtitle">Keep your account safe.</p>
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+{% if required and not two_factor %}<p class="notice error" role="alert"><strong>Two-step login is required for your account.</strong> Staff accounts can see everyone's data, so they must use it. Set it up below to keep using LeadBase RE.</p>{% endif %}
+
+<section class="card s-card" aria-labelledby="checkupHeading">
+    <h2 id="checkupHeading">Security checkup</h2>
+    <ul class="checkup">
+        <li class="{% if two_factor %}ok{% else %}todo{% endif %}">{% if two_factor %}✓ Two-step login is on{% if backup_left < 3 %} · only {{ backup_left }} backup code{{ backup_left|pluralize }} left, <a href="#twoStep">make new ones</a>{% endif %}{% else %}✗ Two-step login is off. <a href="#twoStep">Turn it on</a>.{% endif %}</li>
+        <li class="{% if user.email %}ok{% else %}todo{% endif %}">{% if user.email %}✓ Password resets go to {{ user.email }}{% else %}✗ No email on your account, so you can't reset a forgotten password. <a href="{% url 'settings' %}">Add one</a>.{% endif %}</li>
+        <li class="{% if logins|length <= 2 %}ok{% else %}todo{% endif %}">{% if logins|length <= 2 %}✓{% else %}!{% endif %} Logged in on {{ logins|length }} device{{ logins|length|pluralize }}. <a href="#devicesHeading">Check them</a>; log out anything you don't recognize.</li>
+    </ul>
+</section>
+
+<section class="card s-card" id="twoStep" aria-labelledby="twoStepHeading">
+    <h2 id="twoStepHeading">Two-step login {% if two_factor %}<span class="status-on">On</span>{% else %}<span class="status-off">Off</span>{% endif %}</h2>
+    <p class="s-help">A 6-digit code from an authenticator app on your phone, after your password.</p>
+
+    {% if new_codes %}
+        <div class="confirm-box confirm-box-gold">
+            <strong class="text-white">Your backup codes</strong>
+            <p class="s-help mt-4 mb-0 mx-0">Each code works once if you lose your phone. Save them now: they won't be shown again.</p>
+            <div class="codes" id="backupCodes">{% for code in new_codes %}<code>{{ code }}</code>{% endfor %}</div>
+            <div class="s-actions mt-0">
+                <button type="button" class="btn btn-small" id="copyCodes">Copy codes</button>
+                <button type="button" class="btn btn-small" onclick="window.print()">Print</button>
+            </div>
+        </div>
+    {% elif two_factor %}
+        <p class="b-line text-soft">On since {{ two_factor.enabled_at|date:"M j, Y" }}. {{ backup_left }} backup code{{ backup_left|pluralize }} left.</p>
+        <details class="mt-12">
+            <summary class="inline-block btn btn-small">Make new backup codes</summary>
+            <form method="POST" class="confirm-row">
+                {% csrf_token %}<input type="hidden" name="action" value="new_codes">
+                <div class="field"><label for="codeNew">A code from your app</label><input class="text-input" id="codeNew" name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+                <div class="field"><button class="btn btn-primary">Make new codes</button></div>
+            </form>
+        </details>
+        <details class="mt-12">
+            <summary class="inline-block btn btn-small btn-danger">Turn off two-step login</summary>
+            <form method="POST" class="confirm-row">
+                {% csrf_token %}<input type="hidden" name="action" value="disable">
+                <div class="field"><label for="pwOff">Your password</label><input class="text-input" type="password" id="pwOff" name="password" autocomplete="current-password" required></div>
+                <div class="field"><label for="codeOff">A code from your app (or a backup code)</label><input class="text-input" id="codeOff" name="code" autocomplete="one-time-code" required></div>
+                <div class="field"><button class="btn btn-danger">Turn off</button></div>
+            </form>
+        </details>
+    {% elif setup_secret %}
+        <div class="twofa-setup">
+            <div class="qr-box" id="qrBox" data-uri="{{ setup_uri }}" role="img" aria-label="QR code to scan with your authenticator app"></div>
+            <div>
+                <ol class="steps">
+                    <li>Open your authenticator app and add an account (often a <strong>+</strong> button).</li>
+                    <li>Scan this QR code. Can't scan? Choose “enter a setup key” and type:<br><span class="secret">{{ setup_secret }}</span></li>
+                    <li>Type the 6-digit code the app shows:</li>
+                </ol>
+                <form method="POST" class="confirm-row mt-0">
+                    {% csrf_token %}<input type="hidden" name="action" value="setup_confirm">
+                    <div class="field"><label for="setupCode">6-digit code</label><input class="text-input" id="setupCode" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus></div>
+                    <div class="field"><button class="btn btn-primary">Turn on</button></div>
+                </form>
+            </div>
+        </div>
+    {% else %}
+        <form method="POST">{% csrf_token %}<input type="hidden" name="action" value="setup_start"><button class="btn btn-primary">Set up two-step login</button></form>
+    {% endif %}
+</section>
+
+<section class="card s-card" aria-labelledby="devicesHeading">
+    <h2 id="devicesHeading">Where you're logged in</h2>
+    <p class="s-help">Changing your password also logs out every other device.</p>
+    {% for login in logins|slice:":8" %}
+        <div class="device">
+            <div><strong>{{ login.device|default:"Unknown device" }}</strong>{% if login.current %}<span class="this-device">This device</span>{% endif %}
+                <div class="meta">Logged in {{ login.created_at|date:"M j, Y g:i A" }}{% if login.ip %} · {{ login.ip }}{% endif %} · last active {{ login.last_seen|timesince }} ago</div></div>
+            {% if not login.current %}<form class="m-0" method="POST">{% csrf_token %}<input type="hidden" name="action" value="logout_one"><input type="hidden" name="id" value="{{ login.id }}"><button class="btn btn-small">Log out</button></form>{% endif %}
+        </div>
+    {% empty %}
+        <p class="s-help m-0">Only this device.</p>
+    {% endfor %}
+    {% if logins|length > 8 %}
+    <details class="more-devices"><summary>Show {{ logins|length|add:"-8" }} more</summary>
+    {% for login in logins|slice:"8:" %}
+        <div class="device">
+            <div><strong>{{ login.device|default:"Unknown device" }}</strong>{% if login.current %}<span class="this-device">This device</span>{% endif %}
+                <div class="meta">Logged in {{ login.created_at|date:"M j, Y g:i A" }}{% if login.ip %} · {{ login.ip }}{% endif %} · last active {{ login.last_seen|timesince }} ago</div></div>
+            {% if not login.current %}<form class="m-0" method="POST">{% csrf_token %}<input type="hidden" name="action" value="logout_one"><input type="hidden" name="id" value="{{ login.id }}"><button class="btn btn-small">Log out</button></form>{% endif %}
+        </div>
+    {% endfor %}
+    </details>
+    {% endif %}
+    <div class="s-actions">
+        <form method="POST" data-confirm="Log out every other device? You stay logged in here.">{% csrf_token %}<input type="hidden" name="action" value="logout_others"><button class="btn btn-primary">Log out of all other devices</button></form>
+        <form method="POST" data-confirm="Log out everywhere, including here?">{% csrf_token %}<input type="hidden" name="action" value="logout_all"><button class="btn">Log out everywhere</button></form>
+    </div>
+</section>
+
+<section class="card s-card" aria-labelledby="activityHeading">
+    <h2 id="activityHeading">Recent security activity</h2>
+    <p class="s-help">New-device logins, password and email changes. Don't recognize one? Change your password.</p>
+    {% for e in events %}<div class="s-row"><div><strong>{{ e.get_label }}</strong>{% if e.detail %} · {{ e.detail }}{% endif %}<div class="meta">{{ e.created_at|date:"M j, g:i A" }}{% if e.device %} · {{ e.device }}{% endif %}{% if e.ip %} · {{ e.ip }}{% endif %}</div></div></div>
+    {% empty %}<p class="s-help m-0">Nothing yet.</p>{% endfor %}
+</section>
+
+<section class="card s-card" aria-labelledby="pwHeading">
+    <h2 id="pwHeading">Password</h2>
+    <p class="s-help m-0">Change it in <a href="{% url 'settings' %}">Account</a>. Forgot it? Use “Forgot password?” on the login page; the link goes to {% if user.email %}<strong>{{ user.email }}</strong>{% else %}your email, so <a href="{% url 'settings' %}">add one in Account</a>{% endif %}.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'app/vendor/qrcode.js' %}"></script>
+<script>
+    (() => {
+        const box = document.getElementById("qrBox");
+        if (box && window.qrcode) {
+            const qr = qrcode(0, "M");
+            qr.addData(box.dataset.uri);
+            qr.make();
+            box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+        }
+        const copy = document.getElementById("copyCodes");
+        if (copy) copy.addEventListener("click", () => {
+            const text = Array.prototype.map.call(document.querySelectorAll("#backupCodes code"), c => c.textContent).join("\n");
+            LeadBase.copy(text).then(() => { LeadBase.flash(copy, "Copied"); });
+        });
+    })();
+</script>
+{% endblock %}

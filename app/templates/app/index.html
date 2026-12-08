@@ -1,0 +1,114 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}LeadBase RE | Lead software for real estate investors{% endblock %}
+{% block title_suffix %}{% endblock %}
+{% block head %}
+    {% include "app/seo_head.html" with seo_title="LeadBase RE | Lead software for real estate investors" seo_description="Search property owners with about 100 filters, see them on a map, and run the numbers on a deal before you make an offer." %}
+    <link rel="preload" href="{% static 'app/fonts/schibsted-grotesk-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'app/pages/index.css' %}">
+
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+
+    <main>
+        <section class="hero">
+            <div class="container hero-grid">
+                <div>
+                    <h1>Lead software for real estate investors who make the calls</h1>
+                    <p class="lead">
+                        Pull lists of property owners with about 100 filters, see them on a map, and run the numbers on
+                        a deal before you make an offer. Made for wholesalers, flippers, landlords and agents.
+                    </p>
+                    <div class="actions">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'listbuilder' %}" class="primary-button">Build a List</a>
+                            <a href="{% url 'dealnew' %}" class="secondary-button">Deal Analyzer</a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="primary-button">Get started free</a>
+                            <a href="#features" class="secondary-button">See what's in it</a>
+                        {% endif %}
+                    </div>
+                    {% if not user.is_authenticated %}
+                    <p class="hero-small">It runs on made-up sample data, so you can try everything.</p>
+                    {% endif %}
+                </div>
+                <figure class="hero-shot">
+                    <img src="{% static 'app/shots/build-list.jpg' %}" alt="LeadBase RE Build a List with filters and results" width="1800" height="1125">
+                </figure>
+            </div>
+        </section>
+
+        <section class="section" id="features" aria-labelledby="featuresHeading">
+            <div class="container">
+                <h2 id="featuresHeading">What's in it</h2>
+
+                <div class="feature">
+                    <div class="feature-text">
+                        <h3>Build a List</h3>
+                        <p>Search owners by equity, absentee, pre-foreclosure, tax trouble, years owned and about 100 other filters, or describe what you want in plain English. <strong>Under the radar</strong> shows which properties rarely come up in other people's searches.</p>
+                        <p>See the results on a map, save searches you use often and download them as a spreadsheet.</p>
+                    </div>
+                    <button type="button" class="shot shot-open" data-full="{% static 'app/shots/build-list.jpg' %}" data-title="Build a List" aria-label="See the Build a List screenshot full size"><img src="{% static 'app/shots/build-list.jpg' %}" alt="LeadBase RE Build a List" loading="lazy" width="1800" height="1125"></button>
+                </div>
+
+                <div class="feature flip">
+                    <div class="feature-text">
+                        <h3>Deal Analyzer</h3>
+                        <p>Run wholesale, fix-and-flip, rental, novation and seller-financing numbers. Each result shows how it was worked out, so you know your maximum offer before you call back.</p>
+                        <p>Estimate repairs from a description or photos, compare deals side by side and get a plain-English explanation of the numbers.</p>
+                    </div>
+                    <button type="button" class="shot shot-open" data-full="{% static 'app/shots/deal-results.jpg' %}" data-title="Deal Analyzer" aria-label="See the Deal Analyzer screenshot full size"><img src="{% static 'app/shots/deal-results.jpg' %}" alt="LeadBase RE Deal Analyzer" loading="lazy" width="1800" height="1125"></button>
+                </div>
+
+                <h3 class="also-heading">In the full version</h3>
+                <ul class="also">
+                    <li><strong>CRM, Dialer, texting and email, contracts, teams and reports.</strong> Available in the full version, on request.</li>
+                </ul>
+            </div>
+            <dialog class="shot-dialog" id="shotDialog" aria-label="Screenshot">
+                <button type="button" class="shot-close" aria-label="Close">×</button>
+                <img id="shotDialogImg" alt="">
+            </dialog>
+            <script>
+                (() => {
+                    const dialog = document.getElementById("shotDialog"), img = document.getElementById("shotDialogImg");
+                    document.querySelectorAll(".shot-open").forEach(button => {
+                        button.addEventListener("click", () => {
+                            img.src = button.dataset.full; img.alt = "LeadBase RE " + button.dataset.title;
+                            if (dialog.showModal) dialog.showModal(); else window.open(button.dataset.full);
+                        });
+                    });
+                    dialog.addEventListener("click", event => { if (event.target !== img) dialog.close(); });
+                })();
+            </script>
+        </section>
+
+        <section class="section center" id="faq" aria-labelledby="faqHeading">
+            <div class="container faq-wrap">
+                <h2 id="faqHeading">Questions</h2>
+                <div class="faq-list">
+                    {% for question, answer in faqs %}
+                    <details class="faq-item"{% if forloop.first %} open{% endif %}>
+                        <summary>{{ question }}</summary>
+                        <p>{{ answer }}</p>
+                    </details>
+                    {% endfor %}
+                </div>
+                <p class="faq-more">Anything else, <a href="{% url 'contact' %}" class="plain-link">send us a message</a>.</p>
+            </div>
+        </section>
+
+        <section class="section band center closing">
+            <div class="container callout">
+                <h2>Try it with sample data</h2>
+                <p class="lead">Every tool here works with made-up sample data, so you can see how it fits your process.</p>
+                <div class="actions">
+                    <a href="{% if user.is_authenticated %}{% url 'listbuilder' %}{% else %}{% url 'register' %}{% endif %}" class="primary-button">{% if user.is_authenticated %}Build a List{% else %}Get started free{% endif %}</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    {% include "app/footer.html" %}
+{% endblock %}

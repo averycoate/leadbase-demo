@@ -1,0 +1,95 @@
+{% extends "app/base.html" %}
+{% load static humanize property_extras %}
+{% block title %}{{ property.address }}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/pages/propertydetail.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+    <main class="detail-container">
+        <a class="back" href="{% url 'listbuilder' %}">← Back to Build a List</a>
+        <section class="card">
+            <h1>{{ property.address|default:"Property details" }}</h1>
+            <p class="location">{{ property.city }}, {{ property.state }} {{ property.zip_code }}</p>
+            {% if property.price is not None %}<p class="price">${{ property.price|floatformat:"0g" }}</p>{% endif %}
+            <div class="grid">
+                {% if property.property_type %}<div class="item"><span class="label">Property Type</span><span class="value">{{ property.property_type|pretty }}</span></div>{% endif %}
+                {% if property.status %}<div class="item"><span class="label">Status</span><span class="value">{{ property.status|pretty }}</span></div>{% endif %}
+                {% if property.bedrooms != None %}<div class="item"><span class="label">Bedrooms</span><span class="value">{{ property.bedrooms }}</span></div>{% endif %}
+                {% if property.bathrooms != None %}<div class="item"><span class="label">Bathrooms</span><span class="value">{{ property.bathrooms }}</span></div>{% endif %}
+                {% if property.square_feet %}<div class="item"><span class="label">Square Feet</span><span class="value">{{ property.square_feet|intcomma }}</span></div>{% endif %}
+                {% if property.year_built %}<div class="item"><span class="label">Year Built</span><span class="value">{{ property.year_built }}</span></div>{% endif %}
+                {% if property.lot_size %}<div class="item"><span class="label">Lot Size (acres)</span><span class="value">{{ property.lot_size }}</span></div>{% endif %}
+                {% if property.county %}<div class="item"><span class="label">County</span><span class="value">{{ property.county }}</span></div>{% endif %}
+                {% if property.owner_name %}<div class="item"><span class="label">Owner</span><span class="value">{{ property.owner_name }}</span></div>{% endif %}
+                {% if property.estimated_value %}<div class="item"><span class="label">Estimated Value</span><span class="value">${{ property.estimated_value|floatformat:"0g" }}</span></div>{% endif %}
+                {% if property.estimated_rent %}<div class="item"><span class="label">Estimated Rent</span><span class="value">${{ property.estimated_rent|floatformat:"0g" }}/mo</span></div>{% endif %}
+                {% if property.property_tax %}<div class="item"><span class="label">Property Tax</span><span class="value">${{ property.property_tax|floatformat:"0g" }}</span></div>{% endif %}
+            </div>
+            <section class="history" aria-labelledby="historyHeading">
+                <div class="history-header">
+                    <h2 class="section-heading" id="historyHeading">Change History{% if new_change_count %} <span class="new-pill">{{ new_change_count }} new</span>{% endif %}</h2>
+                    <span class="history-meta">Data last updated {{ data_updated_at|date:"M j, Y" }}</span>
+                </div>
+                {% if changes %}
+                    <ul class="history-list">
+                        {% for change in changes %}
+                            <li class="{% if change.is_new %}is-new{% endif %}">
+                                <time datetime="{{ change.changed_at|date:'c' }}">{{ change.changed_at|date:"M j, Y" }}</time>
+                                <span class="change">
+                                    <span class="field">{{ change.label }}</span>
+                                    <span class="old">{{ change.old_display }}</span><span class="arrow" aria-label="changed to">→</span><span class="new">{{ change.new_display }}</span>
+                                </span>
+                                {% if change.is_new %}<span class="new-pill">New</span>{% else %}<span></span>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="history-empty">No changes recorded yet. When an import changes this property's price, value, status, owner or distress details, it shows up here.</p>
+                {% endif %}
+            </section>
+            <button class="details-toggle" type="button" id="moreDetailsButton" aria-expanded="false" aria-controls="allPropertyDetails">
+                <span>More Details</span><span class="arrow" aria-hidden="true">⌄</span>
+            </button>
+            <section class="all-details" id="allPropertyDetails" hidden>
+                <h2 class="section-heading">Complete Property Record</h2>
+                <p class="location">Every field stored on this property record is listed below, including fields used by Build a List filters. Fields without stored data are marked “Not available.”</p>
+                <div class="detail-grid">
+                    {% for field in property_fields %}
+                        <div class="detail-item">
+                            <span class="label">{{ field.label }}</span>
+                            <span class="value">{% if field.value == None or field.value == "" %}Not available{% else %}{{ field.value|pretty }}{% endif %}</span>
+                        </div>
+                    {% empty %}
+                        <p>No additional property fields are available.</p>
+                    {% endfor %}
+                </div>
+            </section>
+            <div class="actions">
+                <a class="button" href="{% url 'dealnew' %}?property={{ property.id }}" title="Run the numbers, see comparable sales and a suggested ARV">Analyze deal &amp; comps</a>
+                <a class="button secondary" href="{% url 'listbuilder' %}">Back to Build a List</a>
+            </div>
+            <p class="full-version-note">Saving properties, the CRM and reminders: available in the full version, on request.</p>
+            {% with where=property.address|add:", "|add:property.city|add:", "|add:property.state|add:" "|add:property.zip_code %}
+            <p class="outside-links">See photos and more:
+                <a href="https://www.zillow.com/homes/{{ where|urlencode:'' }}_rb/" target="_blank" rel="noopener noreferrer">Zillow ↗</a>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query={{ where|urlencode:'' }}" target="_blank" rel="noopener noreferrer">Google Maps &amp; Street View ↗</a>
+            </p>
+            {% endwith %}
+        </section>
+    </main>
+
+    {% include "app/footer.html" %}
+
+    <script>
+
+
+        const moreDetailsButton = document.getElementById("moreDetailsButton");
+        const allPropertyDetails = document.getElementById("allPropertyDetails");
+        moreDetailsButton.addEventListener("click", () => {
+            const isExpanded = moreDetailsButton.getAttribute("aria-expanded") === "true";
+            moreDetailsButton.setAttribute("aria-expanded", String(!isExpanded));
+            allPropertyDetails.hidden = isExpanded;
+        });
+    </script>
+{% endblock %}

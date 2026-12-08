@@ -1,0 +1,20 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+{% endblock %}
+{% block page %}
+    {% if user.is_authenticated %}{% include "app/navbar.html" %}{% endif %}
+    <main class="page-container maxw-560 mt-60">
+        <section class="card p-28">
+            <h1 class="fs-22">{{ title }}</h1>
+            <p class="subtitle mt-8 mb-18 mx-0">{{ message }}</p>
+            <div class="row-wrap">
+                <a class="btn btn-primary" href="{% url 'contact' %}">Contact us</a>
+                {% if user.is_authenticated %}<a class="btn" href="javascript:history.back()">Go back</a>{% else %}<a class="btn" href="{% url 'landing_page' %}">Home</a>{% endif %}
+            </div>
+        </section>
+    </main>
+    {% include "app/footer.html" %}
+{% endblock %}

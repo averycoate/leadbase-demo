@@ -1,0 +1,213 @@
+{% load property_extras %}
+{# QUICK PICKS: they fill in the filters below, where you can see and change them (static/app/filters.js) #}
+    <div class="quick-picks" role="group" aria-label="Quick picks">
+        <span class="quick-picks-label">Quick picks <button type="button" class="qp-help" title="Each quick pick ticks the filters below for you, so you can see exactly what it searches and untick anything you don't want." aria-label="What are quick picks?">?</button></span>
+        <button type="button" class="qp" data-preset="distress" title="Ticks every distress sign (pre-foreclosure, foreclosure, auction, behind on taxes, probate, estate, divorce, bankruptcy, vacant a long time, code violations…) and shows properties with any of them">Any sign of distress</button>
+        <button type="button" class="qp" data-preset="free_clear" title="No mortgage left (loan balance $0)">Free &amp; clear</button>
+        <button type="button" class="qp" data-preset="tired_landlord" title="Rental, owner lives elsewhere, owned 10+ years">Tired landlord</button>
+        <button type="button" class="qp" data-preset="inherited" title="Probate or estate (either one)">Inherited</button>
+        <span class="qp-note" id="qpNote" aria-live="polite"></span>
+    </div>
+
+    {# BASIC FILTERS #}
+
+    <div class="filter-grid">
+
+{% if not my_properties %}
+        <div class="filter-group">
+            <label>Address / ZIP</label>
+            <input type="text" name="q" id="q" value="{{ request.GET.q|default:'' }}" placeholder="Address or ZIP code">
+        </div>
+{% endif %}
+
+        <div class="filter-group">
+            <label>Property Type</label>
+            <div class="checkbox-group" role="group" aria-label="property type" data-multiselect data-placeholder="Any type">
+                <label class="filter-check"><input type="checkbox" name="property_type" value="single_family"> Single Family</label>
+                <label class="filter-check"><input type="checkbox" name="property_type" value="multi_family"> Multi Family</label>
+                <label class="filter-check"><input type="checkbox" name="property_type" value="condo"> Condo</label>
+                <label class="filter-check"><input type="checkbox" name="property_type" value="townhouse"> Townhouse</label>
+                <label class="filter-check"><input type="checkbox" name="property_type" value="land"> Land</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Status</label>
+            <div class="checkbox-group" role="group" aria-label="status" data-multiselect data-placeholder="Any status">
+                <label class="filter-check"><input type="checkbox" name="status" value="active"> Active</label>
+                <label class="filter-check"><input type="checkbox" name="status" value="pending"> Pending</label>
+                <label class="filter-check"><input type="checkbox" name="status" value="sold"> Sold</label>
+                <label class="filter-check"><input type="checkbox" name="status" value="expired"> Expired listing</label>
+                <label class="filter-check"><input type="checkbox" name="status" value="withdrawn"> Withdrawn listing</label>
+                <label class="filter-check"><input type="checkbox" name="status" value="off_market"> Off market</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Price Range</label>
+
+            <div class="range-inputs">
+                <input type="number" name="price_range_min" id="price_range_min" placeholder="Min Price">
+                <span>—</span>
+                <input type="number" name="price_range_max" id="price_range_max" placeholder="Max Price">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Beds</label>
+            <div class="checkbox-group" role="group" aria-label="Beds" data-multiselect data-placeholder="Any">
+                <label class="filter-check"><input type="checkbox" name="beds" value="1"> Exactly 1</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="1plus"> 1 or more</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="2"> Exactly 2</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="2plus"> 2 or more</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="3"> Exactly 3</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="3plus"> 3 or more</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="4"> Exactly 4</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="4plus"> 4 or more</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="5"> Exactly 5</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="5plus"> 5 or more</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="6"> Exactly 6</label>
+                <label class="filter-check"><input type="checkbox" name="beds" value="6plus"> 6 or more</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Baths</label>
+            <div class="checkbox-group" role="group" aria-label="Baths" data-multiselect data-placeholder="Any">
+                <label class="filter-check"><input type="checkbox" name="baths" value="1"> 1 to 1.5</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="1plus"> 1 or more</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="2"> 2 to 2.5</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="2plus"> 2 or more</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="3"> 3 to 3.5</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="3plus"> 3 or more</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="4"> 4 to 4.5</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="4plus"> 4 or more</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="5"> 5 to 5.5</label>
+                <label class="filter-check"><input type="checkbox" name="baths" value="5plus"> 5 or more</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Square Feet</label>
+
+            <div class="range-inputs">
+                <input type="number" name="square_feet_min" id="square_feet_min" placeholder="Min Sq Ft">
+                <span>—</span>
+                <input type="number" name="square_feet_max" id="square_feet_max" placeholder="Max Sq Ft">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Year Built</label>
+
+            <div class="range-inputs">
+                <input type="number" name="year_built_min" id="year_built_min" placeholder="Min Year">
+                <span>—</span>
+                <input type="number" name="year_built_max" id="year_built_max" placeholder="Max Year">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Lot Size</label>
+
+            <div class="range-inputs">
+                <input type="number" name="lot_size_min" id="lot_size_min" placeholder="Min Acres">
+                <span>—</span>
+                <input type="number" name="lot_size_max" id="lot_size_max" placeholder="Max Acres">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Cities</label>
+            <input type="text" name="city" id="city" placeholder="Add cities: Columbus, Dayton…" data-chips>
+        </div>
+
+        <div class="filter-group">
+            <label>ZIP codes</label>
+            <input type="text" name="zip_codes" id="zip_codes" placeholder="Add ZIPs: 43215, 43204…" data-chips inputmode="numeric">
+        </div>
+
+        <div class="filter-group">
+            <label>Near (distance)</label>
+            <div class="range-inputs near-inputs">
+                <select name="miles" id="miles" aria-label="Miles">
+                    <option value="">Within…</option>
+                    <option value="1">1 mile</option><option value="2">2 miles</option><option value="5">5 miles</option>
+                    <option value="10">10 miles</option><option value="25">25 miles</option><option value="50">50 miles</option>
+                </select>
+                <input type="text" name="near" id="near" placeholder="of a ZIP, address or city">
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>State</label>
+            <div class="checkbox-group" role="group" aria-label="state" data-multiselect data-placeholder="Any state">
+                <label class="filter-check"><input type="checkbox" name="state" value="alabama"> Alabama</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="alaska"> Alaska</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="arizona"> Arizona</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="arkansas"> Arkansas</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="california"> California</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="colorado"> Colorado</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="florida"> Florida</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="georgia"> Georgia</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="illinois"> Illinois</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="indiana"> Indiana</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="kentucky"> Kentucky</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="michigan"> Michigan</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="new_york"> New York</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="north_carolina"> North Carolina</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="ohio"> Ohio</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="pennsylvania"> Pennsylvania</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="tennessee"> Tennessee</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="texas"> Texas</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="virginia"> Virginia</label>
+                <label class="filter-check"><input type="checkbox" name="state" value="west_virginia"> West Virginia</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>County</label>
+            <input type="text" name="county" id="county" placeholder="Add counties: Franklin…" data-chips>
+        </div>
+
+        <div class="filter-group">
+            <label>Search popularity {% now "Y-m-d" as today_iso %}{% if today_iso < "2027-03-01" %}<span class="new-pill">New</span> {% endif %}<button type="button" class="qp-help" title="How often a property comes up in LeadBase RE searches lately (not saves or calls). Under the radar means it rarely shows up, so fewer people are likely looking at it. It doesn't mean nobody has saved or called it." aria-label="What is search popularity?">?</button></label>
+            <div class="checkbox-group" role="group" aria-label="Search popularity" data-multiselect data-placeholder="Any">
+                <label class="filter-check"><input type="checkbox" name="search_popularity" value="under"> <span class="gem">{% include "app/icon.html" with name="gem" %}</span> Under the radar</label>
+                <label class="filter-check"><input type="checkbox" name="search_popularity" value="occasional"> Seen occasionally</label>
+                <label class="filter-check"><input type="checkbox" name="search_popularity" value="popular"> Popular</label>
+                <label class="filter-check"><input type="checkbox" name="search_popularity" value="more_lately"> Searched more lately</label>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Keywords</label>
+            <input type="text" name="keywords" id="keywords" placeholder="pool, fixer upper, beachfront...">
+        </div>
+
+    </div>
+
+
+    {# ADVANCED #}
+
+    <div class="advanced-container" id="advancedFilters">
+
+        <h3 class="advanced-title">Advanced Filters</h3>
+
+
+        {% advanced_filter_sections as sections %}
+        {% for title, groups in sections %}
+            <div class="advanced-section">
+                <button class="advanced-section-header" type="button">
+                    <span>{{ title }}</span>
+                    <span class="section-arrow">⌄</span>
+                </button>
+                <div class="advanced-section-body">
+                    {% for f in groups %}
+                        {% if not f.search_only or not my_properties %}{% include "app/filter_group.html" %}{% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+
+    </div>

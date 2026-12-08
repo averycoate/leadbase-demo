@@ -1,0 +1,136 @@
+/* Login, two-step code, forgot password. */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--surface-sunken);
+    color: var(--text-bright);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 40px;
+    background-color: var(--surface);
+    border: 1px solid var(--border-faint);
+    border-radius: 8px;
+}
+
+.logo {
+    text-align: center;
+    color: var(--text-strong);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: var(--accent-strong);
+}
+
+.login-container h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.login-container p {
+    color: var(--text-soft);
+    font-size: 14px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 9px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 14px;
+    background-color: var(--surface-sunken);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-strong);
+    font-size: 14px;
+    outline: none;
+}
+
+.form-group input:focus {
+    border-color: var(--accent);
+}
+
+.login-button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 8px;
+    background-color: var(--accent);
+    border: none;
+    border-radius: 6px;
+    color: #1c1606;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.login-button:hover {
+    background-color: var(--accent-dark);
+}
+
+.register-link {
+    margin-top: 25px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--text-soft);
+}
+
+.register-link a {
+    color: var(--accent-strong);
+    text-decoration: none;
+}
+
+.register-link a:hover {
+    color: var(--accent-text-soft);
+}
+
+.login-error {
+    margin: 0 0 18px;
+    padding: 10px 12px;
+    border: 1px solid var(--alert-border);
+    border-radius: 6px;
+    background: var(--danger-surface);
+    color: var(--danger-text);
+    font-size: 14px;
+}
+
+body { padding: 16px; }
+.login-container .auth-note { margin: -14px 0 22px; color: var(--text-muted); font-size: 13px; }
+.login-ok { margin: 0 0 18px; padding: 10px 12px; border: 1px solid var(--accent-border); border-radius: 6px; background: var(--surface-mid); color: var(--accent-pale); font-size: 14px; line-height: 1.5; text-align: left; }
+.forgot-link { display: block; margin: -8px 0 18px; font-size: 13px; text-align: right; }
+.forgot-link a, .auth-link { color: var(--accent-strong); text-decoration: none; }
+.forgot-link a:hover, .auth-link:hover { color: var(--accent-text-soft); }
+.code-input { font-size: 22px !important; letter-spacing: 0.3em; text-align: center; }
+.field-error { margin-top: 6px; color: var(--danger-text); font-size: 13px; }
+@media (max-width: 480px) { .login-container { padding: 28px 20px; } .logo { margin-bottom: 24px; } }
+.logo a { color: inherit; text-decoration: none; }
+.register-link .link-button { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+a.login-button { display: block; text-align: center; text-decoration: none; }
+.turnstile-box { margin-bottom: 12px; }
+.take-note { color: var(--text-quiet); font-size: 13px; }

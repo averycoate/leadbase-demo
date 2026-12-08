@@ -1,0 +1,40 @@
+{% extends "app/settings_base.html" %}
+{% block title %}Account{% endblock %}
+{% block content %}
+<h1>Account</h1>
+<p class="subtitle">Your name, email and password.</p>
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if prefs.delete_after %}<p class="notice error" role="alert">Your account is scheduled to be deleted on {{ prefs.delete_after|date:"l, F j \a\t g:i A" }}. <a href="{% url 'deleteaccount' %}">Cancel or change that</a>.</p>{% endif %}
+
+<form method="POST" class="card s-card">
+    {% csrf_token %}
+    <h2>About you</h2>
+    <p class="s-help">Your first name is used for “Your name” in scripts and messages (unless you set a different sender name in Marketing).</p>
+    <div class="s-grid">
+        <div class="field"><label>Username</label><input class="text-input" value="{{ user.username }}" disabled aria-label="Username (can't be changed)"></div>
+        <div class="field"><label for="firstName">First name</label><input class="text-input" id="firstName" name="first_name" maxlength="150" value="{{ user.first_name }}" autocomplete="given-name"></div>
+        <div class="field"><label for="lastName">Last name</label><input class="text-input" id="lastName" name="last_name" maxlength="150" value="{{ user.last_name }}" autocomplete="family-name"></div>
+        <div class="field{% if errors.email %} has-error{% endif %}"><label for="email">Email</label><input class="text-input" id="email" name="email" type="email" maxlength="254" value="{{ user.email }}" autocomplete="email">{% if errors.email %}<span class="field-error">{{ errors.email }}{% if confirm_link %} <a href="{{ confirm_link }}">Confirm password</a>{% endif %}</span>{% endif %}
+            {% if prefs.pending_email %}<span class="pending-email">Waiting for you to confirm <strong>{{ prefs.pending_email }}</strong> (check that inbox).
+                <button class="link-btn" name="action" value="resend_email" formnovalidate>Send again</button> · <button class="link-btn" name="action" value="cancel_email" formnovalidate>Cancel</button></span>{% endif %}</div>
+    </div>
+    <div class="s-actions"><button class="btn btn-primary" name="action" value="profile">Save</button></div>
+</form>
+
+<form method="POST" class="card s-card">
+    {% csrf_token %}
+    <h2>Change password</h2>
+    {% if password_form.non_field_errors %}<p class="notice error">{{ password_form.non_field_errors|join:" " }}</p>{% endif %}
+    <div class="s-grid">
+        {% for field in password_form %}
+            <div class="field{% if field.errors %} has-error{% endif %}">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                <input class="text-input" type="password" id="{{ field.id_for_label }}" name="{{ field.html_name }}" autocomplete="{% if field.name == 'old_password' %}current-password{% else %}new-password{% endif %}">
+                {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+    {% include "app/password_rules.html" %}
+    <div class="s-actions"><button class="btn btn-primary" name="action" value="password">Change password</button></div>
+</form>
+{% endblock %}

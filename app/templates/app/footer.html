@@ -1,0 +1,48 @@
+<footer class="footer">
+    <div class="container footer-inner">
+
+        <div class="footer-left">
+            <a href="{% url 'landing_page' %}" class="footer-brand">LeadBase<span> RE</span></a>
+            <p class="footer-tagline">Lead software for real estate investors.</p>
+            {% include "app/social_icons.html" with where="footer" %}
+        </div>
+
+        <nav class="footer-links footer-cols" aria-label="Footer">
+            <div class="footer-col footer-col-tools">
+                <h2>Tools</h2>
+                <div class="footer-col-split">
+                    <a href="{% url 'listbuilder' %}">Build a List</a>
+                    <a href="{% url 'fullversion' 'my-properties' %}">My Properties</a>
+                    <a href="{% url 'fullversion' 'my-lists' %}">My Lists</a>
+                    <a href="{% url 'fullversion' 'dialer' %}">Dialer</a>
+                    <a href="{% url 'fullversion' 'marketing' %}">Marketing</a>
+                    <a href="{% url 'fullversion' 'crm' %}">CRM</a>
+                    <a href="{% url 'dealnew' %}">Deal Analyzer</a>
+                    <a href="{% url 'fullversion' 'contracts' %}">Contracts</a>
+                    <a href="{% url 'fullversion' 'reports' %}">Reports</a>
+                    <a href="{% url 'fullversion' 'tasks' %}">Tasks</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h2>Company</h2>
+                <a href="{% url 'about' %}">About</a>
+                <a href="{% url 'contact' %}">Contact</a>
+                <a href="{% url 'getapp' %}">Get the App</a>
+                {% if user.is_authenticated %}<a href="{% url 'settings' %}">Settings</a>{% endif %}
+            </div>
+            {% if not user.is_authenticated %}
+            <div class="footer-col">
+                <h2>Account</h2>
+                <a href="{% url 'login' %}">Log in</a>
+                <a href="{% url 'register' %}">Sign up free</a>
+            </div>
+            {% endif %}
+        </nav>
+
+    </div>
+
+    <div class="container footer-trust">
+        <p class="footer-copy">&copy; {% now "Y" %} {% if business_name_address %}{{ business_name_address }}{% else %}LeadBase RE{% endif %}. All rights reserved.
+            <span aria-hidden="true">·</span> <a href="{% url 'terms' %}">Terms</a> <span aria-hidden="true">·</span> <a href="{% url 'privacy' %}">Privacy</a> <span aria-hidden="true">·</span> <a href="{% url 'privacyrequest' %}">Privacy requests</a></p>
+    </div>
+</footer>

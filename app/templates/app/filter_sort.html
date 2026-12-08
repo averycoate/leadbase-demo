@@ -1,0 +1,13 @@
+<div class="filter-group">
+    <label>Sort By</label>
+    <select name="sort_by" id="sort_by">
+        <option value="newest" {% if not filters.sort_by or filters.sort_by == "newest" %}selected{% endif %}>Newest added</option>
+        <option value="price">Price</option>
+        <option value="value">Value</option>
+        <option value="equity">Equity</option>
+        <option value="year_built">Year Built</option>
+        <option value="square_feet">Square Feet</option>
+        <option value="sale_date">Sale Date</option>
+        {% include "app/sort_optgroups.html" with groups=sort_field_groups selected=filters.sort_by %}
+    </select>
+</div>

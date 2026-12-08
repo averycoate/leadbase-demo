@@ -1,0 +1,19 @@
+{% extends "app/settings_base.html" %}
+{% block title %}Terms & privacy{% endblock %}
+{% block content %}
+<h1>Terms &amp; privacy</h1>
+<p class="subtitle">The rules for using LeadBase RE, and how we handle your data.</p>
+<section class="card s-card">
+    <div class="s-row"><div><strong>Terms of Service</strong><div class="meta">Last updated {{ updated }}</div></div><a class="btn btn-small" href="{% url 'terms' %}">Read</a></div>
+    <div class="s-row"><div><strong>Privacy Policy</strong><div class="meta">Last updated {{ updated }}</div></div><a class="btn btn-small" href="{% url 'privacy' %}">Read</a></div>
+</section>
+<section class="card s-card">
+    <h2>Your agreement</h2>
+    <p class="s-help m-0">{% if prefs.terms_accepted_at %}You agreed to the {{ prefs.terms_version }} version on {{ prefs.terms_accepted_at|date:"F j, Y" }}.{% if not current_ok %} There's a newer version: you'll be asked to agree to it.{% endif %}{% else %}Not agreed yet: you'll be asked the next time you open a page.{% endif %}
+    When these change, we show you what changed and ask you to agree again.</p>
+</section>
+<section class="card s-card">
+    <h2>Your data</h2>
+    <p class="s-help m-0">You can <a href="{% url 'deleteaccount' %}">delete your account</a> any time. Questions about privacy: see the contact details in the Privacy Policy.</p>
+</section>
+{% endblock %}

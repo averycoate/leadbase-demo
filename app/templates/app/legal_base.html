@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+    <link rel="stylesheet" href="{% static 'app/pages/legal-base.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+    <main class="page-container legal">
+        {% block content %}{% endblock %}
+    </main>
+    {% include "app/footer.html" %}
+{% endblock %}

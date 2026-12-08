@@ -1,0 +1,56 @@
+{% extends "app/settings_base.html" %}
+{% block title %}General settings{% endblock %}
+{% block content %}
+<h1>General</h1>
+<p class="subtitle">How the site works for you everywhere.</p>
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+<form method="POST" class="card s-card">
+    {% csrf_token %}
+    <div class="s-grid">
+        <div class="field">
+            <label for="timeZone">Time zone</label>
+            <select class="text-input" id="timeZone" name="time_zone">
+                <optgroup label="United States">
+                    {% for name, label in common_time_zones %}
+                        <option value="{{ name }}" {% if name == prefs.time_zone %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </optgroup>
+                <optgroup label="Everywhere else">
+                    {% for name in other_time_zones %}
+                        <option value="{{ name }}" {% if name == prefs.time_zone %}selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </optgroup>
+            </select>
+            <span class="field-hint">Your time now: {{ local_now|date:"g:i A, M j" }}. Decides what “today” means for follow-ups and stats.</span>
+        </div>
+        <div class="field">
+            <label for="homePage">After logging in, open</label>
+            <select class="text-input" id="homePage" name="home_page">
+                {% for value, label in home_pages %}
+                    <option value="{{ value }}" {% if value == prefs.home_page %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="theme">Look</label>
+            <select class="text-input" id="theme" name="theme">
+                {% for value, label in themes %}
+                    <option value="{{ value }}" {% if value == prefs.theme %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <span class="field-hint">Dark is the default. Light is easier to read in bright rooms.</span>
+        </div>
+        <div class="field">
+            <label for="pageSize">Rows per page</label>
+            <select class="text-input" id="pageSize" name="page_size">
+                {% for size in page_sizes %}
+                    <option value="{{ size }}" {% if size == prefs.page_size %}selected{% endif %}>{{ size }}</option>
+                {% endfor %}
+            </select>
+            <span class="field-hint">For Build a List (it uses the closest size it offers). You can still change it on each page.</span>
+        </div>
+    </div>
+    <div class="s-actions"><button class="btn btn-primary">Save</button></div>
+</form>
+{% endblock %}

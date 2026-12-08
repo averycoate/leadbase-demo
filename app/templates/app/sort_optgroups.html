@@ -1,0 +1,7 @@
+{% for group in groups %}
+    <optgroup label="More fields · {{ group.label }}">
+        {% for field in group.fields %}
+            <option value="{{ field.name }}" {% if field.name == selected %}selected{% endif %}>{{ field.label }}</option>
+        {% endfor %}
+    </optgroup>
+{% endfor %}

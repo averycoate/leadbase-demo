@@ -1,0 +1,50 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--surface-sunken); color: var(--text-bright); font-family: Inter, sans-serif; display:flex; flex-direction:column; }
+.detail-container { width:min(1000px, calc(100% - 40px)); margin:36px auto; }
+.back { color:var(--accent-text); text-decoration:none; }
+.card { margin-top:20px; background:var(--surface); border:1px solid var(--line-card); border-radius: 8px; padding:28px; }
+h1 { margin:0 0 8px; font-size:28px; }
+.location { color:var(--text-mild); margin:0 0 24px; }
+.price { font-size:28px; color:var(--accent-text); font-weight:700; margin:0 0 24px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+.item { background:var(--page); border:1px solid var(--line-card); border-radius: 8px; padding:14px; }
+.label { display:block; color:var(--label-text); font-size:12px; text-transform:uppercase; margin-bottom:7px; }
+.value { font-weight:600; overflow-wrap:anywhere; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+.details-toggle { display:flex; align-items:center; justify-content:space-between; width:100%; margin:26px 0 0; padding:15px 17px; border:1px solid var(--accent); border-radius: 8px; background:var(--surface-button); color:var(--accent-text); font:inherit; font-weight:700; cursor:pointer; text-align:left; }
+.details-toggle:hover { background:var(--hover-bg); }
+.details-toggle .arrow { transition:transform .2s ease; font-size:18px; }
+.details-toggle[aria-expanded="true"] .arrow { transform:rotate(180deg); }
+.all-details { margin-top:16px; }
+.all-details[hidden] { display:none; }
+.section-heading { margin:22px 0 12px; font-size:15px; color:var(--accent-text); }
+.detail-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; }
+.detail-item { min-width:0; background:var(--page); border:1px solid var(--line-card); border-radius: 8px; padding:12px; }
+.detail-item .value { overflow-wrap:anywhere; }
+.history { margin-top:26px; padding-top:22px; border-top:1px solid var(--line-card); }
+.history-header { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; }
+.history-header .section-heading { margin:0; }
+.history-meta { color:var(--label-text); font-size:12px; }
+.history-list { list-style:none; margin:14px 0 0; padding:0; }
+.history-list li { display:grid; grid-template-columns:110px minmax(0, 1fr) auto; gap:4px 14px; align-items:baseline; padding:10px 12px; border:1px solid var(--line-card); border-radius: 8px; background:var(--page); margin-bottom:8px; font-size:14px; }
+.history-list li.is-new { border-color:var(--success-border-soft); background:var(--accent-bg); }
+.history-list time { color:var(--label-text); font-size:12px; }
+.history-list .field { font-weight:600; margin-right:6px; }
+.history-list .old { color:var(--label-text); text-decoration:line-through; }
+.history-list .arrow { color:var(--label-text); margin:0 4px; }
+.history-list .new { font-weight:600; }
+.new-pill { padding:1px 7px; border-radius: 6px; background:var(--success-bg); border:1px solid var(--success-border-soft); color:var(--success-soft); font-size:11px; font-weight:700; }
+.history-empty { color:var(--text-mild); font-size:14px; margin:12px 0 0; }
+@media (max-width: 600px) { .history-list li { grid-template-columns:1fr auto; } .history-list .change { grid-column:1 / -1; grid-row:2; } }
+.button { display:inline-block; padding:10px 15px; border:1px solid var(--accent); border-radius: 6px; background:var(--accent); color: #1c1606; text-decoration:none; font:inherit; font-weight:600; cursor:pointer; }
+.button:hover { background:var(--accent-dark); }
+.secondary { background:var(--surface); border-color:var(--line-button); color:var(--text-strong); }
+.footer { width: 100%; margin-top: auto; flex-shrink: 0; }
+.footer-copy { margin-bottom: 0; }   /* this page has no global margin reset, so <p> kept a default bottom margin */
+@media(max-width:700px) { .card { padding:18px; } }
+.saved-in { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-soft); font-size: 13px; }
+.outside-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 14px 0 0; color: var(--text-muted); font-size: 13px; }
+.outside-links a { color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.outside-links a:hover { text-decoration: underline; }
+.detail-container { flex: 1 0 auto; }
+.full-version-note { margin: 14px 0 0; color: var(--text-muted); font-size: 13px; }

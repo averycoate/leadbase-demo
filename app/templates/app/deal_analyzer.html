@@ -1,0 +1,301 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}{% if analysis %}{{ analysis.name }}{% else %}Deal Analyzer{% endif %}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+
+    <main class="page-container">
+        <div class="page-header">
+            <div>
+                <h1>{% if analysis %}{{ analysis.name }}{% else %}Deal Analyzer{% endif %}</h1>
+                <p class="subtitle">Enter what you know about the deal. Results update as you type, and every number shows how it was calculated.</p>
+            </div>
+            <div class="header-actions">
+                {% if analysis %}<a class="btn" href="{% url 'dealnew' %}">New analysis</a>{% endif %}
+                <a class="btn btn-outline" href="{% url 'deals' %}">My analyses</a>
+            </div>
+        </div>
+
+        {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+        {% if form_error %}<p class="notice error" role="alert">{{ form_error }}</p>{% endif %}
+
+        <form method="POST" id="dealForm" data-calculate-url="{% url 'dealcalculate' %}" {% if exploring %}data-exploring{% endif %} novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="sources" id="sourcesInput" value="{{ sources_json }}">
+            <input type="hidden" name="property_id" id="propertyId" value="{{ linked_property.id|default:'' }}">
+
+            <div class="type-switch" role="radiogroup" aria-label="Analysis type">
+                {% for value, label, help in analysis_types %}
+                    <label title="{{ help }}"><input type="radio" name="analysis_type" value="{{ value }}" {% if value == analysis_type %}checked{% endif %}>{{ label }}</label>
+                {% endfor %}
+            </div>
+
+            <div class="analyzer">
+                <div class="form-column">
+                    <section class="card section" aria-labelledby="propertyHeading">
+                        <h2 id="propertyHeading">Property</h2>
+                        <div class="deal-pick" id="dealPick" data-url="{% url 'dealpick' %}" data-new-url="{% url 'dealnew' %}" data-editing="{% if analysis %}1{% endif %}">
+                            <label for="dealPickInput">{% if linked_property %}Change the property{% else %}Start from a property{% endif %}</label>
+                            <input class="text-input" id="dealPickInput" type="search" autocomplete="off" placeholder="Type an address from Build a List…" {% if request.GET.pick %}autofocus{% endif %}>
+                            <div class="deal-pick-results" id="dealPickResults" hidden></div>
+                            <p class="section-help mt-6 mb-0 mx-0">Picking one fills in its numbers{% if analysis %} (yours stay as typed){% endif %} and shows comparable sales. Not there? Just type the address below.</p>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="name">Analysis name</label>
+                                <input class="text-input" id="name" name="name" maxlength="120" value="{{ name }}" placeholder="Elm St, flip at $115k">
+                            </div>
+                            {% if linked_property %}
+                                <div class="field span-2" id="linkedBox">
+                                    <span class="field-label">Linked property</span>
+                                    <div class="linked">
+                                        <span><strong>{{ linked_property.address }}</strong>, {{ linked_property.city }} {{ linked_property.zip_code }}</span>
+                                        <span><a href="{% url 'propertydetail' linked_property.id %}">Property page</a> · <button type="button" class="link-button" id="unlinkButton">Unlink</button></span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="field" id="addressField" {% if linked_property %}hidden{% endif %}>
+                                <label for="address">Property address</label>
+                                <input class="text-input" id="address" name="address" maxlength="255" value="{{ address }}" placeholder="123 Main St, Columbus OH">
+                            </div>
+                        </div>
+                    </section>
+
+                    {% if not comps %}
+                    <section class="card section comps" aria-labelledby="compsHeading">
+                        <h2 id="compsHeading">Comparable sales</h2>
+                        <p class="section-help">Pick a property above to see similar recent sales nearby and a suggested after-repair value (ARV).</p>
+                        <button type="button" class="btn btn-small" onclick="document.getElementById('dealPickInput').focus(); document.getElementById('dealPick').scrollIntoView({block: 'center'});">Find a property</button>
+                    </section>
+                    {% else %}
+                    <section class="card section comps" aria-labelledby="compsHeading">
+                        <h2 id="compsHeading">Comparable sales</h2>
+                        {% if comps.arv %}
+                            <div class="comps-arv"><div><span class="field-label">Suggested ARV</span><strong>${{ comps.arv|floatformat:"0g" }}</strong>
+                                <small>${{ comps.per_sqft|floatformat:"0g" }}/sq ft · {{ comps.note }}</small></div>
+                                <button type="button" class="btn btn-primary btn-small" data-use-arv="{{ comps.arv|floatformat:'0' }}">Use as ARV</button></div>
+                        {% else %}<p class="section-help">{{ comps.note }}</p>{% endif %}
+                        {% if comps.comps %}
+                        <div class="comps-wrap"><table class="comps-table">
+                            <thead><tr><th>Address</th><th>Sold</th><th>Price</th><th>Sq ft</th><th>$/sq ft</th><th>Beds/baths</th><th>Away</th></tr></thead>
+                            <tbody>
+                                {% for c in comps.comps %}
+                                    <tr><td><a href="{% url 'propertydetail' c.property.id %}">{{ c.property.address }}</a></td><td>{{ c.date|date:"M Y" }}</td><td>${{ c.price|floatformat:"0g" }}</td><td>{{ c.property.square_feet|floatformat:"0g" }}</td><td>{% if c.per_sqft %}${{ c.per_sqft|floatformat:"0g" }}{% else %}—{% endif %}</td><td>{{ c.property.bedrooms|default_if_none:"—" }}/{{ c.property.bathrooms|default_if_none:"—" }}</td><td>{% if c.miles is not None %}{{ c.miles }} mi{% else %}—{% endif %}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table></div>
+                        <p class="section-help mt-8">Sales in the last {{ comps.window }} months, similar size and bedrooms. An ARV assumes the house is fixed up, so lean toward comps in good condition and adjust for yours.</p>
+                        {% endif %}
+                    </section>
+                    {% endif %}
+
+                    <section class="card section ai-deal" aria-labelledby="aiDealHeading">
+                        <h2 id="aiDealHeading">Repairs and a second opinion</h2>
+                        <h3 class="ai-sub">Estimate repairs</h3>
+                        <p class="section-help">Describe the house's condition, add up to 4 photos, or both. You get a rough repair range to start from.</p>
+                        <textarea class="ai-textarea" id="aiRepairText" rows="3" maxlength="2000" placeholder="Roof is old, kitchen and bathrooms from the 80s, carpet is stained, furnace works but is 20 years old"></textarea>
+                        <div class="ai-actions">
+                            <label class="btn btn-small" for="aiRepairPhotos">Add photos</label>
+                            <input type="file" id="aiRepairPhotos" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                            <span class="ai-hint" id="aiRepairPhotoNames"></span>
+                            <button type="button" class="ai-button" id="aiRepairGo">Estimate repairs</button>
+                        </div>
+                        <div class="ai-result" id="aiRepairResult" hidden>
+                            <p class="ai-result-label">Rough repair estimate</p>
+                            <p class="ai-summary" id="aiRepairRange"></p>
+                            <ul class="ai-items" id="aiRepairItems"></ul>
+                            <p class="ai-text" id="aiRepairNote"></p>
+                            <div class="ai-actions"><button type="button" class="ai-button" id="aiRepairUse">Use as repair costs</button></div>
+                        </div>
+                        <p class="ai-error" id="aiRepairError" role="alert" hidden></p>
+                        <p class="ai-test" id="aiRepairTest" hidden></p>
+
+                        <h3 class="ai-sub">Explain this deal</h3>
+                        <p class="section-help">What your numbers mean: is it a deal, what matters most, and what to check before you make an offer.</p>
+                        <div class="ai-actions"><button type="button" class="ai-button ai-quiet" id="aiExplainGo">Explain this deal</button></div>
+                        <div class="ai-result" id="aiExplainResult" hidden><p class="ai-text" id="aiExplainText"></p></div>
+                        <p class="ai-error" id="aiExplainError" role="alert" hidden></p>
+                        <p class="ai-test" id="aiExplainTest" hidden></p>
+                    </section>
+
+                    {% for kind, sections in all_sections.items %}
+                        {% for section in sections %}
+                            <section class="card section" data-type="{{ kind }}" {% if kind != analysis_type %}hidden{% endif %}>
+                                <h2>{{ section.title }}</h2>
+                                {% if section.help %}<p class="section-help">{{ section.help }}</p>{% endif %}
+                                <div class="field-grid">
+                                    {% for field in section.fields %}
+                                        {% if field.is_rule %}
+                                            <div class="rule-choice" role="radiogroup" aria-label="End buyer rule">
+                                                {% for value, label in field.choices %}
+                                                    <label><input type="radio" name="buyer_rule" value="{{ value }}" {% if value == field.value %}checked{% endif %} {% if kind != analysis_type %}disabled{% endif %}> {{ label }}</label>
+                                                {% endfor %}
+                                            </div>
+                                        {% else %}
+                                            <div class="field{% if field.error %} has-error{% endif %}" data-key="{{ field.key }}" {% if field.rule %}data-rule="{{ field.rule }}"{% endif %}>
+                                                <div class="field-top">
+                                                    <label for="{{ kind }}_{{ field.key }}">{{ field.label }}</label>
+                                                    <span class="source{% if field.source %} source-{{ field.source }}{% endif %}" {% if not field.source_label %}hidden{% endif %}>{{ field.source_label }}</span>
+                                                </div>
+                                                <div class="input-wrap">
+                                                    {% if field.kind == "money" %}<span class="unit" aria-hidden="true">$</span>{% endif %}
+                                                    <input id="{{ kind }}_{{ field.key }}" name="{{ field.key }}" value="{{ field.value }}" inputmode="decimal" autocomplete="off"
+                                                           {% if kind != analysis_type %}disabled{% endif %} {% if field.error %}aria-invalid="true"{% endif %} aria-describedby="{{ kind }}_{{ field.key }}_error">
+                                                    {% if field.kind == "percent" %}<span class="unit" aria-hidden="true">%</span>{% elif field.kind == "years" %}<span class="unit" aria-hidden="true">yrs</span>{% elif field.kind == "months" %}<span class="unit" aria-hidden="true">mo</span>{% endif %}
+                                                </div>
+                                                <span class="field-error" id="{{ kind }}_{{ field.key }}_error">{{ field.error }}</span>
+                                                {% if field.hint %}<span class="field-hint">{{ field.hint }}</span>{% endif %}
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </section>
+                        {% endfor %}
+                    {% endfor %}
+
+                    <section class="card section">
+                        <h2><label for="notes">Notes</label></h2>
+                        <textarea class="text-input" id="notes" name="notes" placeholder="Anything worth remembering: condition, seller situation, where your numbers came from.">{{ notes }}</textarea>
+                    </section>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" name="action" value="save">{% if analysis %}Save changes{% else %}Save analysis{% endif %}</button>
+                        {% if analysis %}<button type="submit" class="btn" name="action" value="save_new">Save as a new analysis</button>{% endif %}
+                        <button type="submit" class="btn" name="action" value="calculate" id="calculateButton">Recalculate</button>
+                        {% if analysis %}
+                            <button type="submit" class="btn" form="duplicateForm" title="Make a copy to try different numbers">Duplicate</button>
+                            <button type="submit" class="btn btn-danger" form="deleteForm" data-confirm="Delete this analysis? This can't be undone.">Delete</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <aside class="results-column card" aria-labelledby="resultsHeading">
+                    <div class="results">
+                        <h2 id="resultsHeading">Results <span class="calc-status" id="calcStatus" aria-live="polite"></span></h2>
+                        <div id="results">{% include "app/deal_results.html" %}</div>
+                    </div>
+                </aside>
+            </div>
+        </form>
+        {% if analysis %}
+        <p class="full-version-note">Deal sheets for buyers, offer letters, reminders and Contracts: available in the full version, on request.</p>
+        {% endif %}
+        {% if analysis %}
+            <form method="POST" id="duplicateForm" action="{% url 'dealduplicate' analysis.id %}">{% csrf_token %}</form>
+            <form method="POST" id="deleteForm" action="{% url 'dealdelete' analysis.id %}">{% csrf_token %}</form>
+        {% endif %}
+    </main>
+
+    <script src="{% static 'app/deal_analyzer.js' %}"></script>
+    <script src="{% static 'app/ai.js' %}"></script>
+    <script>
+        (() => {
+            const $ = window.LeadBase.byId;
+            const form = $("dealForm");
+            const money = window.LeadBase.money;
+            let estimate = 0;
+            $("aiRepairPhotos").addEventListener("change", function () {
+                const names = Array.from(this.files).slice(0, 4).map(f => f.name);
+                $("aiRepairPhotoNames").textContent = names.length ? names.join(", ") + (this.files.length > 4 ? " (first 4 used)" : "") : "";
+            });
+            $("aiRepairGo").addEventListener("click", function () {
+                const button = this, data = new FormData();
+                data.append("description", $("aiRepairText").value);
+                data.append("property_id", $("propertyId").value);
+                Array.from($("aiRepairPhotos").files).slice(0, 4).forEach(file => { data.append("photos", file); });
+                $("aiRepairError").hidden = true;
+                LeadBaseAI.busy(button, true, "Estimating…");
+                LeadBaseAI.post("{% url 'airepairs' %}", data)
+                    .then(answer => {
+                        estimate = answer.total;
+                        $("aiRepairRange").textContent = money(answer.low) + " – " + money(answer.high) + " (best guess " + money(answer.total) + ")";
+                        $("aiRepairItems").innerHTML = answer.items.map(i => "<li><span>" + LeadBaseAI.escape(i.item) + "</span><span>" + money(i.low) + " – " + money(i.high) + "</span></li>").join("");
+                        $("aiRepairNote").textContent = answer.note;
+                        $("aiRepairUse").textContent = "Use " + money(answer.total) + " as repair costs";
+                        $("aiRepairResult").hidden = false;
+                        LeadBaseAI.note($("aiRepairTest"), answer);
+                    })
+                    .catch(e => { $("aiRepairError").textContent = e.message; $("aiRepairError").hidden = false; })
+                    .finally(() => { LeadBaseAI.busy(button, false); });
+            });
+            $("aiRepairUse").addEventListener("click", function () {
+                document.querySelectorAll('input[name="repair_costs"]').forEach(input => {
+                    input.value = estimate;
+                    input.dispatchEvent(new Event("input", { bubbles: true }));
+                    input.dispatchEvent(new Event("change", { bubbles: true }));
+                });
+                this.textContent = "Used ✓";
+            });
+            $("aiExplainGo").addEventListener("click", function () {
+                const button = this, values = {};
+                new FormData(form).forEach((value, key) => { if (typeof value === "string") values[key] = value; });
+                $("aiExplainError").hidden = true;
+                LeadBaseAI.busy(button, true, "Explaining…");
+                LeadBaseAI.post("{% url 'aiexplaindeal' %}", values)
+                    .then(answer => {
+                        $("aiExplainText").textContent = answer.text;
+                        $("aiExplainResult").hidden = false;
+                        LeadBaseAI.note($("aiExplainTest"), answer);
+                    })
+                    .catch(e => { $("aiExplainError").textContent = e.message; $("aiExplainError").hidden = false; })
+                    .finally(() => { LeadBaseAI.busy(button, false); });
+            });
+        })();
+    </script>
+    {% include "app/footer.html" %}
+<script>
+    document.querySelectorAll("[data-use-arv]").forEach(button => {
+        button.addEventListener("click", () => {
+            document.querySelectorAll('input[name="arv"]').forEach(input => {
+                input.value = button.dataset.useArv;
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                input.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+            button.textContent = "Used ✓";
+        });
+    });
+</script>
+<script>
+    (() => {
+        const box = document.getElementById("dealPick");
+        if (!box) return;
+        const input = document.getElementById("dealPickInput");
+        const list = document.getElementById("dealPickResults");
+        let timer = null;
+        const esc = window.LeadBase.escape;
+        input.addEventListener("input", () => {
+            clearTimeout(timer);
+            const q = input.value.trim();
+            if (q.length < 2) { list.hidden = true; return; }
+            timer = setTimeout(() => {
+                fetch(box.dataset.url + "?q=" + encodeURIComponent(q), { credentials: "same-origin" })
+                    .then(r => r.json())
+                    .then(data => {
+                        list.innerHTML = data.results.length ? data.results.map(r => '<button type="button" class="deal-pick-item" data-property="' + r.property + '"><strong>' + esc(r.title) + "</strong><small>" + esc(r.sub) + "</small></button>").join("") : '<p class="deal-pick-empty">No property matches. Type the address below instead.</p>';
+                        list.hidden = false;
+                    });
+            }, 200);
+        });
+        input.addEventListener("keydown", event => { if (event.key === "Enter") event.preventDefault(); });
+        list.addEventListener("click", event => {
+            const item = event.target.closest(".deal-pick-item");
+            if (!item) return;
+            if (box.dataset.editing) {
+                const form = document.getElementById("dealForm");
+                document.getElementById("propertyId").value = item.dataset.property;
+                const action = document.createElement("input");
+                action.type = "hidden"; action.name = "action"; action.value = "calculate";
+                form.appendChild(action);
+                form.submit();
+            } else {
+                const type = (document.querySelector('input[name="analysis_type"]:checked') || {}).value || "";
+                location.href = box.dataset.newUrl + "?property=" + item.dataset.property + (type ? "&type=" + type : "");
+            }
+        });
+        document.addEventListener("click", event => { if (!box.contains(event.target)) list.hidden = true; });
+    })();
+</script>
+{% endblock %}

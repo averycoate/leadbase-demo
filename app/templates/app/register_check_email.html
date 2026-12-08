@@ -1,0 +1,7 @@
+{% extends "app/auth_base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+    <h1>Check your email</h1>
+    <p>We sent a message to <strong>{{ email }}</strong> with the next step. Open it to continue.</p>
+    <p class="register-link">Didn't get it? Check your spam folder. Already have an account? <a href="{% url 'login' %}">Log in</a> or <a href="{% url 'passwordreset' %}">reset your password</a>.</p>
+{% endblock %}

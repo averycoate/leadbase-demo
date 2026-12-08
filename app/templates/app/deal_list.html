@@ -1,0 +1,76 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}My Analyses{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+    <link rel="stylesheet" href="{% static 'app/filters.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+
+    <main class="page-container">
+        <div class="page-header">
+            <div>
+                <h1>My analyses</h1>
+                <p class="subtitle">Your saved deal analyses. Open one to edit it, duplicate it to try other numbers, or tick a few and compare them side by side.</p>
+            </div>
+            <div class="header-actions"><a class="btn btn-primary" href="{% url 'dealnew' %}?pick=1">New analysis</a></div>
+        </div>
+
+        {% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+
+        {% if analyses %}
+            <form method="GET" action="{% url 'dealcompare' %}" id="compareForm">
+                <div class="list-toolbar">
+                    <span class="subtitle fs-13" id="compareHint">Tick 2 to {{ max_compare }} analyses to compare them.</span>
+                    <button type="submit" class="btn btn-outline btn-small" id="compareButton">Compare selected</button>
+                </div>
+            </form>
+            <div class="analysis-list">
+                {% for analysis in analyses %}
+                    <div class="card analysis-row">
+                        <input type="checkbox" name="ids" value="{{ analysis.id }}" form="compareForm" aria-label="Compare {{ analysis.name }}">
+                        <div>
+                            <a class="analysis-name" href="{% url 'dealedit' analysis.id %}">{{ analysis.name }}</a>{% if analysis.is_example %} <span class="example-chip">Example</span>{% endif %}
+                            <div class="analysis-meta"><span class="type-pill">{{ analysis.get_analysis_type_display }}</span>{{ analysis.display_address|default:"No address" }} · Updated {{ analysis.updated_at|date:"M j, Y" }}</div>
+                        </div>
+                        <div class="headline">
+                            {% for m in analysis.headline %}
+                                <div>{{ m.label }}{% if m.value is not None %}<strong class="{% if m.negative %}negative{% endif %}">{{ m.display }}{% if m.negative and m.kind == "money" %} (loss){% endif %}</strong>{% else %}<span class="missing"><br>Needs {{ m.missing|join:", "|default:"more info" }}</span>{% endif %}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="row-actions">
+                            <a class="btn btn-small" href="{% url 'dealedit' analysis.id %}">Open</a>
+                            <form method="POST" action="{% url 'dealduplicate' analysis.id %}">{% csrf_token %}<button class="btn btn-small">Duplicate</button></form>
+                            <form method="POST" action="{% url 'dealdelete' analysis.id %}">{% csrf_token %}<button class="btn btn-small btn-danger" data-confirm="Delete “{{ analysis.name }}”?">Delete</button></form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                <p>No saved analyses yet.</p>
+                <p class="mt-14"><a class="btn btn-primary" href="{% url 'dealnew' %}">Analyze a deal</a></p>
+            </div>
+        {% endif %}
+    </main>
+
+    <script>
+        (() => {
+            const boxes = document.querySelectorAll('input[name="ids"]');
+            const button = document.getElementById("compareButton");
+            if (!button) return;
+            function update() {
+                const ticked = [...boxes].filter(b => b.checked).length;
+                button.disabled = ticked < 2;
+                boxes.forEach(b => { b.disabled = !b.checked && ticked >= {{ max_compare }}; });
+                document.getElementById("compareHint").textContent = ticked >= {{ max_compare }}
+                    ? "That's the most you can compare at once." : "Tick 2 to {{ max_compare }} analyses to compare them.";
+            }
+            boxes.forEach(b => { b.addEventListener("change", update); });
+            update();
+        })();
+    </script>
+    {% include "app/footer.html" %}
+    <script src="{% static 'app/multiselect.js' %}"></script>
+{% endblock %}

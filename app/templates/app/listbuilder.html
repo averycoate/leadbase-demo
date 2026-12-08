@@ -1,0 +1,381 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}Build a List{% endblock %}
+{% block head %}
+        <link rel="stylesheet" href="{% static 'app/pages/listbuilder.css' %}">
+        <link rel="stylesheet" href="{% static 'app/filters.css' %}">
+        <link rel="stylesheet" href="{% static 'app/vendor/leaflet/leaflet.css' %}">
+        <link rel="stylesheet" href="{% static 'app/vendor/leaflet/MarkerCluster.css' %}">
+        <link rel="stylesheet" href="{% static 'app/vendor/leaflet/MarkerCluster.Default.css' %}">
+
+{% endblock %}
+{% block page %}
+
+        {# NAVBAR #}
+    {% include "app/navbar.html" %}
+
+
+        {# PAGE #}
+
+        <main class="list-builder">
+
+            <section class="page-header">
+                <h1>Build a <span>List</span></h1>
+
+                <p>
+                    Search properties by location, equity, distress and more.
+                   
+                </p>
+            </section>
+            {% include "app/ai_search.html" with page="listbuilder" %}
+
+
+            {# FILTER CARD #}
+
+            <section class="filter-card{% if searched %} collapsible-phone{% endif %}" id="filterCard">
+
+                <div class="filter-header">
+
+                    <div class="filter-title">
+                        <span class="filter-icon">{% include "app/icon.html" with name="search" %}</span>
+                        <h2>Property Filters</h2>
+                    </div>
+
+                    {% if searched %}<button class="phone-filter-toggle" type="button" aria-expanded="false" aria-controls="filterCard"
+                            onclick="const c = document.getElementById('filterCard'); const open = c.classList.toggle('open'); this.setAttribute('aria-expanded', String(open)); this.textContent = open ? 'Hide filters' : 'Show filters';">Show filters</button>{% endif %}
+                    <button class="more-filters" type="button" id="moreFiltersButton"
+                            aria-expanded="false" aria-controls="advancedFilters"
+                            onclick="toggleAdvancedFilters(this)">
+                        <span>More Filters</span>
+                        <span class="arrow" aria-hidden="true">⌄</span>
+                    </button>
+
+                </div>
+
+
+                <div class="filter-body">
+
+                    <form method="GET" action="{% url 'listbuilder' %}" id="listBuilderForm" {% if exploring %}data-explore-block{% endif %}>
+
+                    {% include "app/property_filters.html" %}
+
+                    {# ACTIONS #}
+
+                    <div class="filter-actions">
+
+                        <label class="hide-have" title="Investors who bought in the last 2 years with cash, or through an LLC or corporation: people to sell your deals to">
+                            <input type="checkbox" name="cash_buyers" value="1" {% if request.GET.cash_buyers == "1" %}checked{% endif %}>
+                            <span>Likely cash buyers</span>
+                        </label>
+
+                        <button class="clear-button" type="button" onclick="clearFilters(this.form)">
+                            Clear Filters
+                        </button>
+
+                        <button class="search-button" type="submit">
+                            Search Properties
+                        </button>
+
+                    </div>
+
+                    <input type="hidden" name="page_size" id="page_size_input" value="{{ page_size|default:50 }}">
+                    <input type="hidden" name="map_bounds" id="mapBoundsInput" value="{{ request.GET.map_bounds|default:'' }}">
+                    <input type="hidden" name="page" id="page_input" value="1">
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            {# MAP + PROPERTY RESULTS WORKSPACE #}
+
+            <section class="workspace" aria-label="Property search results">
+                <div class="map-panel" aria-label="Map of matching properties">
+                    <div id="lbMap" class="lb-map" data-pins-url="{% url 'listbuildermap' %}" data-query="{{ current_query }}"
+                         data-bounds="{{ request.GET.map_bounds|default:'' }}" data-google-key="{{ google_maps_key }}" data-google-map-id="{{ google_maps_map_id }}" data-carto-key="{{ carto_key }}"></div>
+                    <button type="button" class="map-area-button" id="mapAreaButton" hidden>Search this area</button>
+                    <div class="map-hint" id="mapHint">{% if searched %}Loading the map…{% else %}Search to see properties on the map. Then move the map and press “Search this area”.{% endif %}</div>
+                </div>
+
+                <div class="results-panel">
+                    <div class="saved-searches" id="savedSearches" {% if not saved_searches %}hidden{% endif %}>
+                        <label for="savedSearchSelect">Saved searches</label>
+                        <select id="savedSearchSelect" aria-label="Open a saved search">
+                            <option value="">Open a saved search…</option>
+                            {% for search in saved_searches %}
+                                <option value="{{ search.id }}" data-load="{% url 'loadsavedsearch' search.id %}">{{ search.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" onclick="renameSavedSearch()">Rename</button>
+                        <button type="button" onclick="deleteSavedSearch()">Delete</button>
+                    </div>
+                    <div class="results-toolbar">
+                        <div>
+                            <h2>Matching Properties</h2>
+                            <p>
+                                {% if searched %}
+                                    {% if paginator.count %}Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ paginator.count }} matching properties{% else %}No matching properties{% endif %}
+                                {% else %}
+                                    Apply filters and search to find matching properties
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="results-toolbar-controls">
+                            <label for="pageSizeSelect">Show</label>
+                            <select id="pageSizeSelect" aria-label="Properties per page" onchange="changePageSize(this.value)">
+                                <option value="10" {% if page_size == 10 %}selected{% endif %}>10</option>
+                                <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+                                <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+                                <option value="250" {% if page_size == 250 %}selected{% endif %}>250</option>
+                            </select>
+                            <span>per page</span>
+                            <select aria-label="Sort property results" onchange="changeSort(this.value)">
+                                <option value="newest" {% if not filters.sort_by or filters.sort_by == "newest" %}selected{% endif %}>Newest added</option>
+                                <option value="price" {% if filters.sort_by == "price" %}selected{% endif %}>Price</option>
+                                <option value="value" {% if filters.sort_by == "value" %}selected{% endif %}>Estimated value</option>
+                                <option value="equity" {% if filters.sort_by == "equity" %}selected{% endif %}>Equity</option>
+                                <option value="year_built" {% if filters.sort_by == "year_built" %}selected{% endif %}>Year built</option>
+                                <option value="square_feet" {% if filters.sort_by == "square_feet" %}selected{% endif %}>Square feet</option>
+                                <option value="sale_date" {% if filters.sort_by == "sale_date" %}selected{% endif %}>Sale date</option>
+                                <option value="least_searched" {% if filters.sort_by == "least_searched" %}selected{% endif %}>Least searched first</option>
+                                {% include "app/sort_optgroups.html" with groups=sort_field_groups selected=filters.sort_by %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="results-actions">
+                        <button type="button" onclick="openExportDialog()" {% if not paginator.count %}disabled{% endif %}>Export CSV</button>
+                        <button type="button" onclick="saveCurrentSearch()" {% if not searched %}disabled title="Search first"{% endif %}>Save search</button>
+                        {% csrf_token %}
+                    </div>
+
+                    <dialog class="lb-dialog" id="exportDialog" aria-labelledby="exportDialogTitle">
+                        <form method="dialog">
+                            <h3 id="exportDialogTitle">Export CSV</h3>
+                            <fieldset>
+                                <legend>Which properties</legend>
+                                <label><input type="radio" name="export_scope" value="all" checked> All {{ paginator.count }} matching result{{ paginator.count|pluralize }}{% if paginator.count > export_limit %} (the first {{ export_limit }}){% endif %}</label>
+                                <label><input type="radio" name="export_scope" value="page"> Just this page ({{ page_obj.object_list|length }})</label>
+                            </fieldset>
+                            <p class="lb-dialog-note">Includes address, owner, mailing address, value, equity and distress flags. Opens in Excel or Google Sheets.</p>
+                            <div class="lb-dialog-actions">
+                                <button type="button" onclick="document.getElementById('exportDialog').close()">Cancel</button>
+                                <button type="submit" class="primary" onclick="downloadExport()">Download</button>
+                            </div>
+                        </form>
+                    </dialog>
+                    <p class="full-version-note">Saving properties, lists, favorites and adding owners to the CRM: available in the full version, on request.</p>
+                    {% if searched %}
+                    <div class="radar-tip" id="radarTip" hidden role="note">
+                        <p><strong><span class="gem">{% include "app/icon.html" with name="gem" %}</span> New: Under the radar</strong>: properties that rarely show up in other users' searches. Try <strong>Search popularity</strong> or <strong>Least searched first</strong>.</p>
+                        <button type="button" aria-label="Got it, hide this" title="Got it" id="radarTipClose">×</button>
+                    </div>
+                    <script>
+                        (() => {   // shown once: closing it hides it for good on this browser
+                            const tip = document.getElementById("radarTip"), key = "leadbase.radarTipSeen";
+                            try { if (localStorage.getItem(key)) return; } catch (e) {}
+                            tip.hidden = false;
+                            document.getElementById("radarTipClose").addEventListener("click", () => {
+                                tip.hidden = true;
+                                try { localStorage.setItem(key, "1"); } catch (e) {}
+                            });
+                        })();
+                    </script>
+                    {% endif %}
+                    <p class="results-message" id="resultsMessage" role="status" hidden></p>
+                    {% if listbuilder_paused %}<p class="results-message is-error" role="alert">You've searched a lot in the last hour, so searching is paused for a bit to keep the data safe. Try again shortly.</p>{% endif %}
+                    {% if warnings %}
+                        <ul class="results-warnings" role="alert">
+                            {% for warning in warnings %}
+                                <li>{{ warning }} It was not applied.</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    {% if properties %}
+                        <div class="property-results" id="propertyResults">
+                            {% for property in properties %}
+                                <article class="property-result" data-property-id="{{ property.id }}">
+                                    <div>
+                                        <div class="property-select">
+                                            <div>
+                                                {% include "app/updated_badge.html" with property=property %}
+                                                <h3>
+                                                    <a class="result-address" href="{% url 'propertydetail' property.id %}">
+                                                        {{ property.property_or_place_name|default:property.address }}
+                                                    </a>
+                                                </h3>
+                                                <p>{% if property.property_or_place_name %}{{ property.address }}, {% endif %}{{ property.city }}, {{ property.state }} {{ property.zip_code }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="result-corner">
+                                        <div class="property-price">
+                                            {% if property.price is not None %}${{ property.price|floatformat:"0g" }}{% else %}N/A{% endif %}
+                                        </div>
+                                        <div class="heart-stack">{% include "app/radar_badge.html" with property=property %}</div>
+                                    </div>
+                                    <div class="property-meta">
+                                        <span>Beds: {{ property.bedrooms|default_if_none:"N/A" }}</span>
+                                        <span>Baths: {{ property.bathrooms|default_if_none:"N/A" }}</span>
+                                        <span>Sq Ft: {% if property.square_feet is not None %}{{ property.square_feet|floatformat:"0g" }}{% else %}N/A{% endif %}</span>
+                                    </div>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% elif searched %}
+                        <div class="results-empty">
+                            <h3>No matching properties found</h3>
+                            <p>Try changing your filters or adding property records to your database.</p>
+                        </div>
+                    {% else %}
+                        <div class="results-empty">
+                            <h3>Your results will appear here</h3>
+                            <p>Set your basic or advanced filters, then click Search Properties. Select matching properties to start a list.</p>
+                        </div>
+                    {% endif %}
+
+                    {% if searched and paginator.count %}
+                        <div class="results-pagination">
+                            <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+                            <div class="pagination-controls">
+                                {% if page_obj.has_previous %}
+                                    <a class="pagination-arrow" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" aria-label="Previous page" title="Previous page">&#8592;</a>
+                                {% else %}
+                                    <span class="pagination-arrow disabled" aria-disabled="true" title="No previous page">&#8592;</span>
+                                {% endif %}
+                                {% if page_obj.has_next %}
+                                    <a class="pagination-arrow" href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" aria-label="Next page" title="Next page">&#8594;</a>
+                                {% else %}
+                                    <span class="pagination-arrow disabled" aria-disabled="true" title="No next page">&#8594;</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+        </main>
+
+
+        <script src="{% static 'app/filters.js' %}"></script>
+        <script src="{% static 'app/multiselect.js' %}"></script>
+        {% include "app/footer.html" %}
+
+        <script>
+
+
+
+            const escapeText = window.LeadBase.escape;
+
+            function showResultsMessage(html, isError) {
+                const message = document.getElementById("resultsMessage");
+                message.innerHTML = html;
+                message.classList.toggle("is-error", Boolean(isError));
+                message.hidden = false;
+            }
+
+            let CURRENT_QUERY = "{{ current_query|escapejs }}";
+
+            function bindResults() {
+            document.getElementById("savedSearchSelect").addEventListener("change", function () {
+                const option = this.options[this.selectedIndex];
+                if (option && option.dataset.load) window.location.href = option.dataset.load;
+            });
+            }
+            bindResults();
+            window.lbBindResults = query => { CURRENT_QUERY = query; bindResults(); };
+
+            function openExportDialog() {
+                document.getElementById("exportDialog").showModal();
+            }
+
+            function downloadExport() {
+                const scope = document.querySelector("#exportDialog [name=export_scope]:checked").value;
+                const params = new URLSearchParams(CURRENT_QUERY);
+                params.set("scope", scope);
+                window.location.href = "{% url 'exportlistbuilder' %}?" + params.toString();
+            }
+
+            function saveCurrentSearch() {
+                const name = (prompt("Name this search:") || "").trim();
+                if (!name) return;
+                const filters = {};
+                new URLSearchParams(CURRENT_QUERY).forEach((value, key) => {
+                    if (key === "page") return;
+                    if (key in filters) filters[key] = [].concat(filters[key], value);
+                    else filters[key] = value;
+                });
+                LeadBase.request("{% url 'savesearch' %}", { name, filters })
+                    .then(data => {
+                        const select = document.getElementById("savedSearchSelect");
+                        let option = [...select.options].find(o => o.value === String(data.id));
+                        if (!option) {
+                            option = new Option(data.name, data.id);
+                            option.dataset.load = data.load_url;
+                            select.add(option);
+                        }
+                        document.getElementById("savedSearches").hidden = false;
+                        showResultsMessage(data.created ? "Saved this search as “" + escapeText(option.text) + "”. Open it any time from Saved searches."
+                                                        : "Updated your saved search “" + escapeText(option.text) + "”.");
+                    })
+                    .catch(e => showResultsMessage(escapeText(e.message), true));
+            }
+
+            function chosenSavedSearch() {
+                const select = document.getElementById("savedSearchSelect");
+                const option = select.options[select.selectedIndex];
+                if (!option || !option.value) { showResultsMessage("Pick a saved search first.", true); return null; }
+                return option;
+            }
+
+            function renameSavedSearch() {
+                const option = chosenSavedSearch();
+                if (!option) return;
+                const name = (prompt("New name:", option.text) || "").trim();
+                if (!name || name === option.text) return;
+                LeadBase.request("{% url 'renamesavedsearch' 0 %}".replace("/0/", "/" + option.value + "/"), new URLSearchParams({ name }))
+                    .then(data => { option.text = data.name; showResultsMessage("Renamed."); })
+                    .catch(e => showResultsMessage(escapeText(e.message), true));
+            }
+
+            function deleteSavedSearch() {
+                const option = chosenSavedSearch();
+                if (!option || !confirm("Delete the saved search “" + option.text + "”? Your properties aren't affected.")) return;
+                LeadBase.request("{% url 'deletesavedsearch' 0 %}".replace("/0/", "/" + option.value + "/"), new URLSearchParams())
+                    .then(() => {
+                        const select = option.parentNode;
+                        option.remove();
+                        select.value = "";
+                        if (select.options.length <= 1) document.getElementById("savedSearches").hidden = true;
+                        showResultsMessage("Deleted the saved search.");
+                    })
+                    .catch(e => showResultsMessage(escapeText(e.message), true));
+            }
+
+            function updateSearchParameter(name, value) {
+                const params = new URLSearchParams(window.location.search);
+                params.set(name, value);
+                params.set("page", "1");
+                if (window.lbGo) window.lbGo(window.location.pathname + "?" + params.toString());
+                else window.location.search = params.toString();
+            }
+
+            function changeSort(value) {
+                if (!value) return;
+                updateSearchParameter("sort_by", value);
+            }
+
+            function changePageSize(value) {
+                updateSearchParameter("page_size", value);
+            }
+
+        </script>
+
+        <script src="{% static 'app/vendor/leaflet/leaflet.js' %}"></script>
+        <script src="{% static 'app/vendor/leaflet/leaflet.markercluster.js' %}"></script>
+        <script src="{% static 'app/vendor/googlemaps/markerclusterer.min.js' %}"></script>
+        <script src="{% static 'app/listbuilder_map.js' %}"></script>
+        <script src="{% static 'app/listbuilder_live.js' %}"></script>
+{% endblock %}

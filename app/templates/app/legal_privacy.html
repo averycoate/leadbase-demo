@@ -1,0 +1,113 @@
+{% extends "app/legal_base.html" %}
+{% block title %}Privacy Policy{% endblock %}
+{% block content %}
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated {{ updated }}</p>
+<p class="draft"><strong>Draft.</strong> This policy is a working draft and hasn't been reviewed by a lawyer yet. Parts in <mark>[brackets]</mark> still need LeadBase RE's business details or the names of vendors not chosen yet.</p>
+
+<section class="summary" aria-labelledby="shortHeading">
+    <h2 id="shortHeading">The short version</h2>
+    <ul>
+        <li>We collect what you give us (your account, your leads and notes), what we need to bill you, and how you use the app.</li>
+        <li>We use it to run LeadBase RE. <strong>We don't sell your data</strong>, and we don't use advertising trackers{% if analytics %} (public pages use cookie-free visitor counts){% endif %}.</li>
+        <li>Your card number goes to our payment processor, not to us.</li>
+        <li>You can download or delete your data any time in Settings.</li>
+        <li>Property owners who aren't users can ask what we have about them, or ask us to delete it, on our <a href="{% url 'privacyrequest' %}">Privacy requests</a> page.</li>
+    </ul>
+</section>
+
+<h2>1. Who this covers</h2>
+<p>This policy explains how LeadBase RE, operated by <mark>[LLC NAME]</mark> (“we”), handles personal information when you use our website and app (the “Service”). It also explains how we handle information about property owners that you see or add in the Service.</p>
+
+<h2>2. What we collect</h2>
+<h3>From you</h3>
+<ul>
+    <li><strong>Account details:</strong> your username, name, email, password (stored scrambled, never readable), time zone and settings.</li>
+    <li><strong>Billing details:</strong> your plan, payment history and the card's brand, last four digits and expiry. The full card number is handled by our payment processor, <mark>[Stripe]</mark>.</li>
+    <li><strong>Your content:</strong> leads, notes, lists, saved searches, call scripts, call outcomes, voicemail recordings you upload, messages you send and receive, deal analyses, reminders and feedback.</li>
+    <li><strong>Contracts and signatures:</strong> contracts you upload or make (and their filled-in details, like the seller's name and the price), who you send them to for signature, and the signed copies.</li>
+    <li><strong>Skip tracing:</strong> which properties you skip traced and whether a phone number or email was found.</li>
+    <li><strong>Contact preferences:</strong> where you want notifications (email, a mobile number for texts) and your quiet hours.</li>
+</ul>
+<h3>Automatically</h3>
+<ul>
+    <li><strong>Usage:</strong> which features you use and when you were last active, counted in our own database (for example, to show your Reports and to understand which features help). We don't use advertising trackers.{% if analytics %} On our public pages (not inside the app), we count visits with a privacy-friendly service that uses no cookies and collects no personal data.{% else %} We don't use third-party analytics.{% endif %}</li>
+    <li><strong>Technical details:</strong> IP address, browser type and error logs, kept by our hosting provider and our error-reporting service for security and troubleshooting.</li>
+    <li><strong>Sign-ins:</strong> the device, browser and approximate location (from the IP address) of each sign-in, so we can keep one device signed in per login, alert you about new devices and show your security log.</li>
+    <li><strong>Bot checks:</strong> on sign-up and after several failed sign-ins, a check from Cloudflare Turnstile that you're a person. Cloudflare sees technical details from your browser for this.</li>
+    <li><strong>The Assistant on our website:</strong> if you ask it questions without an account, we keep a scrambled (one-way hashed) version of your IP address and when you asked, only to limit free questions. Your questions themselves aren't saved to any account.</li>
+    <li><strong>Cookies:</strong> only the ones needed to keep you logged in and protect forms (session and security cookies). Your browser may also remember small preferences, like a dismissed message.</li>
+</ul>
+<h3>About property owners (people who aren't LeadBase RE users)</h3>
+<p>The heart of LeadBase RE is helping users find a property's owner and contact them. That means we handle information about property owners who have never signed up or agreed to it. We want to be clear about what that is:</p>
+<ul>
+    <li><strong>Property records:</strong> from public records (county assessor, recorder, tax and court records) gathered by our property data provider <mark>[DATA PROVIDER]</mark>: the owner's name, mailing address, ownership and sale history, mortgages and liens, tax status, and public filings such as foreclosure or probate.</li>
+    <li><strong>Contact details:</strong> phone numbers and email addresses found by skip tracing through <mark>[SKIP TRACE VENDOR]</mark> when a user asks for them, with flags such as mobile or landline and Do Not Call status.</li>
+    <li><strong>What users add:</strong> notes, call outcomes, messages and replies that a user saves about an owner in their own account, including that the owner asked not to be contacted, so the user can follow the law and their wishes.</li>
+</ul>
+<p>We use owner information only so users can find property owners and contact them about their property. We don't use it to market our own services to owners, we don't build advertising profiles from it, and we don't sell owner contact lists on their own. Owners can ask what we have about them, or ask us to correct or delete it, on our <a href="{% url 'privacyrequest' %}">Privacy requests</a> page (see section 7).</p>
+
+<h2>3. How we use it</h2>
+<ul>
+    <li>to provide the Service: store your leads, place your calls and messages, show reports, send reminders and notifications;</li>
+    <li>to bill you and prevent abuse (for example, one free trial per card);</li>
+    <li>to keep the Service secure and fix problems;</li>
+    <li>to improve the Service, using usage counts and your feedback;</li>
+    <li>to show how often a property comes up in searches (“Search popularity”, like “Under the radar”). We count how many different accounts saw a property in their search results or opened it, and only ever show the category, never who searched or how many;</li>
+    <li>to contact you about your account, billing and important changes (you choose which other notifications you get);</li>
+    <li>if you arrive through an affiliate's link, to remember that for up to 60 days (a small cookie) so we can pay the affiliate if you sign up and pay. Affiliates see only your first name and what they earned, never your data;</li>
+    <li>if you sign up for our email list (tips and news), to send you those emails. You're only added after you confirm by clicking the link we email you, and every email has an unsubscribe link;</li>
+    <li>to meet legal duties, such as honoring opt-outs and responding to lawful requests.</li>
+</ul>
+
+<h2>4. Who we share it with</h2>
+<p>We don't sell or rent personal information, and we don't share it for cross-context behavioral advertising. We honor the Global Privacy Control (GPC) browser signal as a request to opt out of any sale or sharing, even though we don't do either. We share it only with:</p>
+<ul>
+    <li><strong>Service providers</strong> who work for us under contract: hosting <mark>[HOST]</mark>, payments <mark>[Stripe]</mark>, email delivery <mark>[EMAIL SERVICE]</mark>, calling and texting <mark>[TEXTING PROVIDER]</mark>, property data <mark>[DATA PROVIDER]</mark>, skip tracing <mark>[SKIP TRACE VENDOR]</mark> (the property and owner name being looked up), AI <mark>[Anthropic]</mark> (what you type into an AI feature and the details it needs, not used to train their models), error reports <mark>[Sentry]</mark>, and bot checks (Cloudflare). They may only use it to provide their service to us.</li>
+    <li><strong>Services you connect:</strong> if you connect DocuSign or Google Calendar, we send them only what's needed (the document and the signer's name and email; your reminders and walkthroughs), under their own terms. You can disconnect them in Settings.</li>
+    <li><strong>Your team:</strong> things you save to a team are visible to its members, and your activity on team leads appears in the team log. Your personal things stay private to you. Team chat messages and files are visible to the people in that chat.</li>
+    <li><strong>Callers hired from us:</strong> if you hire a caller through LeadBase RE, they see your team's leads like any caller on your team, and we may review chats that include them to keep the service working well. We don't read other teams' chats.</li>
+    <li><strong>Pages you share:</strong> deal sheets, deal posts and “Buyers wanted” pages are seen by anyone with the link. They never show owners' contact details.</li>
+    <li><strong>The people you contact:</strong> your messages, and your caller ID or sending number, go to the people you send them to.</li>
+    <li><strong>Legal reasons:</strong> when required by law, or to protect rights, safety and the Service.</li>
+    <li><strong>Business changes:</strong> if LeadBase RE is sold or merged, under this policy's protections.</li>
+</ul>
+
+<h2>5. How long we keep it</h2>
+<p>We keep your information while your account is open. If your plan ends unpaid, the account is read-only for 90 days and then may be deleted. If you delete your account, we erase it after a short grace period (so you can change your mind); copies in backups are overwritten within <mark>[30]</mark> days. We keep billing records as long as tax and accounting laws require.</p>
+<p><strong>Property and owner data</strong> is refreshed from our data providers <mark>[how often, e.g. monthly]</mark>. Skip tracing results a user paid for stay in that user's account until they delete them or their account. When an owner's deletion request is approved, we remove their information from what users can look up and keep only a record of the request, so it isn't added back.</p>
+
+<h2>6. Security</h2>
+<p>We use encryption in transit (HTTPS), scrambled passwords, access controls and regular backups. No system is perfectly secure; if a breach affects your information, we'll tell you as the law requires.</p>
+
+<h2>7. Your choices and rights</h2>
+<ul>
+    <li><strong>See and download</strong> your data: Settings → Download your data.</li>
+    <li><strong>Correct</strong> your account details in Settings, and lead details in the CRM.</li>
+    <li><strong>Delete</strong> your account and data: Settings → Delete account.</li>
+    <li><strong>Notifications:</strong> choose them in Settings → Notifications. Account and billing messages can't be turned off entirely while you have a plan.</li>
+    <li><strong>Our email list:</strong> unsubscribe with the link at the bottom of any of those emails.</li>
+</ul>
+<p><strong>Privacy requests (anyone, including property owners):</strong> to ask what information we have about you, or to have it corrected or deleted, use our <a href="{% url 'privacyrequest' %}">Privacy requests</a> page, or email {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}<mark>[privacy email]</mark>{% endif %}. We'll confirm it's really you (or someone you've authorized), then answer within the time the law requires. We won't treat you differently for making a request, and requests are free.</p>
+<p><strong>Stopping calls or texts:</strong> users contact owners themselves. To stop texts from a user, reply STOP; to stop calls, tell the caller. They're required to honor it.</p>
+
+<h2>8. State privacy rights</h2>
+<p>Depending on the state you live in, you may have the right to: know what personal information we have about you and get a copy; correct it; delete it; opt out of its sale, sharing or use for targeted advertising (we don't do these); and appeal if we turn down your request. States with these laws include California, Colorado, Connecticut, Delaware, Indiana, Iowa, Kentucky, Maryland, Minnesota, Montana, Nebraska, New Hampshire, New Jersey, Oregon, Rhode Island, Tennessee, Texas, Utah and Virginia. Some of these laws only apply to businesses above a certain size. <mark>[Lawyer: confirm which apply to LeadBase RE and add any state-specific details.]</mark></p>
+<p><strong>Appeals:</strong> if we turn down your request, reply to our answer or email {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}<mark>[privacy email]</mark>{% endif %} with the subject “Privacy appeal”. We'll answer within the time your state's law allows (usually 45 to 60 days). If you still disagree, you can contact your state's attorney general.</p>
+
+<h2>9. Data broker status</h2>
+<p>Because LeadBase RE helps users find contact details for property owners we don't have a direct relationship with, we may be considered a “data broker” under some state laws. <mark>[Lawyer: confirm and list the states where LeadBase RE is registered as a data broker, e.g. California and Texas, and whether California's Delete Request and Opt-out Platform (DROP) applies.]</mark></p>
+
+<h2>10. Children</h2>
+<p>LeadBase RE is for adults doing business. It isn't meant for anyone under 18, and we don't knowingly collect children's information.</p>
+
+<h2>11. Where data is stored</h2>
+<p>We store data in the United States. If you use the Service from elsewhere, your information is transferred to and handled in the US.</p>
+
+<h2>12. Changes to this policy</h2>
+<p>We may update this policy. If the changes are material, we'll tell you in the app and ask you to agree again. The date at the top shows the latest version.</p>
+
+<h2>13. Contact</h2>
+<p>You can also use our <a href="{% url 'contact' %}">Contact page</a>.</p>
+<p>Email {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}<mark>[privacy email]</mark>{% endif %} or write to {% if business_name_address %}{{ business_name_address }}{% else %}<mark>[legal business name, business address]</mark>{% endif %}.</p>
+{% endblock %}

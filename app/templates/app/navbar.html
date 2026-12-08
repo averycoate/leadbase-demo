@@ -1,0 +1,138 @@
+{% load static %}
+{# NAVBAR (shared by every page except the landing page; styles in static/app/style.css) #}
+{% with current=request.resolver_match.url_name %}
+{% if account_deletion_date %}
+    <div class="deletion-banner" role="alert">
+        Your account will be deleted on {{ account_deletion_date|date:"M j \a\t g:i A" }}.
+        <form method="POST" action="{% url 'cancelaccountdeletion' %}">{% csrf_token %}<button type="submit">Cancel deletion</button></form>
+        <a href="{% url 'deleteaccount' %}">Details</a>
+    </div>
+{% endif %}
+<nav class="navbar" id="navbar">
+    {% if user.is_authenticated %}
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    {% endif %}
+    <a href="{% url 'landing_page' %}" class="navbar-brand">
+        <img src="{% static 'app/logo-small.png' %}" alt="LeadBase RE logo" class="navbar-logo" width="30" height="30">
+        <span class="brand-main">LeadBase</span><span class="brand-sub">RE</span>
+    </a>
+
+    <div class="nav-links" id="navLinks">
+        {# In the order you work a deal: pull a list, call and text it, the real leads go in the CRM, run the numbers, sign. #}
+        <a href="{% url 'listbuilder' %}" {% if current == "listbuilder" %}aria-current="page"{% endif %}>Build a List</a>
+        <a href="{% url 'fullversion' 'my-properties' %}" {% if feature_slug == "my-properties" %}aria-current="page"{% endif %}>My Properties</a>
+        <a href="{% url 'fullversion' 'dialer' %}" {% if feature_slug == "dialer" %}aria-current="page"{% endif %}>Dialer</a>
+        <a href="{% url 'fullversion' 'marketing' %}" {% if feature_slug == "marketing" %}aria-current="page"{% endif %}>Marketing</a>
+        <a href="{% url 'fullversion' 'crm' %}" {% if feature_slug == "crm" %}aria-current="page"{% endif %}>CRM</a>
+        <a href="{% url 'dealnew' %}" {% if current == "dealnew" or current == "dealedit" or current == "deals" or current == "dealcompare" %}aria-current="page"{% endif %}>Deal Analyzer</a>
+        <a href="{% url 'fullversion' 'contracts' %}" {% if feature_slug == "contracts" %}aria-current="page"{% endif %}>Contracts</a>
+        {% if user.is_authenticated %}
+        <div class="nav-phone-extra">
+            <a href="{% url 'fullversion' 'tasks' %}" {% if feature_slug == "tasks" %}aria-current="page"{% endif %}>Tasks</a>
+            <a href="{% url 'fullversion' 'reports' %}" {% if feature_slug == "reports" %}aria-current="page"{% endif %}>Reports</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="profile">
+        {% if user.is_authenticated %}
+            <button type="button" class="account-button" onclick="toggleAccountMenu()" aria-expanded="false" aria-controls="accountMenu">
+                Account
+            </button>
+
+            <div class="account-menu" id="accountMenu">
+                <p>{{ user.username }}</p>
+
+                <div class="am-groups">
+                    <div class="am-group">
+                        <span class="am-head">Your work</span>
+                        <a href="{% url 'deals' %}" {% if current == "deals" %}aria-current="page"{% endif %}>Saved deals</a>
+                        <a href="{% url 'fullversion' 'my-lists' %}" {% if feature_slug == "my-lists" %}aria-current="page"{% endif %}>My Lists</a>
+                        <a href="{% url 'fullversion' 'tasks' %}" {% if feature_slug == "tasks" %}aria-current="page"{% endif %}>Tasks</a>
+                        <a href="{% url 'fullversion' 'reports' %}" {% if feature_slug == "reports" %}aria-current="page"{% endif %}>Reports</a>
+                    </div>
+                    <div class="am-group">
+                        <span class="am-head">Account</span>
+                        <a href="{% url 'settings' %}" {% if current|slice:":8" == "settings" or current == "deleteaccount" %}aria-current="page"{% endif %}>Settings</a>
+                        <a href="{% url 'fullversion' 'team' %}" {% if feature_slug == "team" %}aria-current="page"{% endif %}>Team</a>
+                        {% if user.is_staff %}<a href="{{ admin_url }}">Admin</a>{% endif %}
+                    </div>
+                    <div class="am-group am-wide">
+                        <span class="am-head">Help &amp; more</span>
+                        <div class="am-two">
+                            <a href="{% url 'settingshelp' %}" {% if current == "settingshelp" %}aria-current="page"{% endif %}>Help</a>
+                            <a href="{% url 'getapp' %}" {% if current == "getapp" %}aria-current="page"{% endif %}>Get the App</a>
+                            <a href="{% url 'contact' %}" {% if current == "contact" %}aria-current="page"{% endif %}>Contact us</a>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="menu-divider">
+
+                <form action="{% url 'logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit">Log Out</button>
+                </form>
+            </div>
+        {% else %}
+            <a href="{% url 'login' %}" class="account-button">Login</a>
+        {% endif %}
+    </div>
+</nav>
+{% endwith %}
+
+{% if user.is_authenticated %}{% include "app/tour.html" %}{% endif %}
+
+<script>
+    function toggleAccountMenu() {
+        const menu = document.getElementById("accountMenu");
+        const button = document.querySelector(".navbar .account-button");
+        if (!menu || !button) {
+            return;
+        }
+        const isOpen = menu.style.display === "block";
+        menu.style.display = isOpen ? "none" : "block";
+        button.setAttribute("aria-expanded", String(!isOpen));
+    }
+
+    function closeAccountMenu() {
+        const menu = document.getElementById("accountMenu");
+        const button = document.querySelector(".navbar .account-button");
+        if (menu) {
+            menu.style.display = "none";
+        }
+        if (button) {
+            button.setAttribute("aria-expanded", "false");
+        }
+    }
+
+    (() => {
+        const toggle = document.getElementById("menuToggle"), nav = document.getElementById("navbar");
+        if (!toggle) return;
+        toggle.addEventListener("click", () => {
+            const open = !nav.classList.contains("menu-open");
+            nav.classList.toggle("menu-open", open);
+            toggle.setAttribute("aria-expanded", String(open));
+            if (open) closeAccountMenu();
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && nav.classList.contains("menu-open")) { nav.classList.remove("menu-open"); toggle.setAttribute("aria-expanded", "false"); toggle.focus(); }
+        });
+    })();
+
+    document.addEventListener("click", event => {
+        const menu = document.getElementById("accountMenu");
+        const button = document.querySelector(".navbar .account-button");
+        if (menu && !menu.contains(event.target) && button && !button.contains(event.target)) {
+            closeAccountMenu();
+        }
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            closeAccountMenu();
+        }
+    });
+</script>

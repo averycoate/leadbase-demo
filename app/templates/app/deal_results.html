@@ -1,0 +1,79 @@
+{% if result.errors %}<p class="res-warn" role="alert">Some numbers need fixing (marked on the left). They're left out until then.</p>{% endif %}
+
+<div class="primary-metrics">
+    {% for m in result.metrics %}{% if m.primary %}
+        <div class="metric-card{% if m.negative %} negative{% endif %}">
+            <span class="metric-label">{{ m.label }}</span>
+            {% if m.value is not None %}
+                <span class="metric-value">{{ m.display }}</span>{% if m.negative %}<span class="metric-flag">{% if m.kind == "money" %}Loss{% else %}Negative{% endif %}</span>{% endif %}
+            {% elif m.missing %}
+                <span class="metric-missing">Needs: {{ m.missing|join:", " }}</span>
+            {% endif %}
+            {% if m.note %}<span class="metric-note">{{ m.note }}</span>{% endif %}
+            {% if m.formula %}
+                <details class="how"><summary>How it's calculated</summary><p class="formula">{{ m.formula }}</p>{% if m.work %}<p class="work">{{ m.work }}</p>{% endif %}</details>
+            {% endif %}
+        </div>
+    {% endif %}{% endfor %}
+</div>
+
+<p class="res-heading">Details</p>
+<div class="detail-list">
+    {% for m in result.metrics %}{% if not m.primary %}
+        <div class="detail-row">
+            <div class="detail-top">
+                <span>{{ m.label }}</span>
+                {% if m.value is not None %}
+                    <span class="value{% if m.negative %} negative{% endif %}">{{ m.display }}{% if m.negative and m.kind == "money" %} (below $0){% endif %}</span>
+                {% elif m.missing %}
+                    <span class="missing">Needs: {{ m.missing|join:", " }}</span>
+                {% endif %}
+            </div>
+            {% if m.note %}<span class="metric-note">{{ m.note }}</span>{% endif %}
+            {% if m.formula and m.value is not None %}
+                <details class="how"><summary>How it's calculated</summary><p class="formula">{{ m.formula }}</p>{% if m.work %}<p class="work">{{ m.work }}</p>{% endif %}</details>
+            {% elif m.formula and not m.missing %}
+                <p class="field-hint">{{ m.formula }}</p>
+            {% endif %}
+        </div>
+    {% endif %}{% endfor %}
+</div>
+
+{% if result.breakdown %}
+    <p class="res-heading">{% if analysis_type == "rental" %}Cash you put in{% elif analysis_type == "wholesale" %}Deal breakdown{% else %}Cost breakdown{% endif %}</p>
+    <table class="breakdown">
+        {% for row in result.breakdown %}
+            <tr><td>{{ row.label }}</td><td>{{ row.display }}</td></tr>
+        {% endfor %}
+    </table>
+{% endif %}
+{% if result.expense_breakdown %}
+    <p class="res-heading">Monthly operating expenses</p>
+    <table class="breakdown">
+        {% for row in result.expense_breakdown %}
+            <tr><td>{{ row.label }}</td><td>{{ row.display }}</td></tr>
+        {% endfor %}
+    </table>
+{% endif %}
+
+{% if sensitivity %}
+    <p class="res-heading">What if? {{ sensitivity.metric }}</p>
+    <p class="sens-hint">If the {{ sensitivity.row_field }} or the repairs come in different from your estimate.</p>
+    <div class="sens-wrap"><table class="sens">
+        <thead><tr><th scope="col">{{ sensitivity.row_field }} ↓ · Repairs →</th>{% for col in sensitivity.columns %}<th scope="col">{{ col }}</th>{% endfor %}</tr></thead>
+        <tbody>
+            {% for row in sensitivity.rows %}
+                <tr><th scope="row">{{ row.label }}</th>{% for cell in row.cells %}<td class="{% if cell.negative %}neg{% endif %}{% if cell.base %} base{% endif %}">{{ cell.display }}</td>{% endfor %}</tr>
+            {% endfor %}
+        </tbody>
+    </table></div>
+{% endif %}
+
+{% if result.assumptions %}
+    <p class="res-heading">Assumptions used</p>
+    <ul class="assumptions">{% for a in result.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>
+{% endif %}
+{% if result.definitions %}
+    <p class="res-heading">How these are defined</p>
+    <ul class="definitions">{% for d in result.definitions %}<li>{{ d }}</li>{% endfor %}</ul>
+{% endif %}

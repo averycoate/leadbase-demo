@@ -1,0 +1,15 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block fonts %}{% endblock %}
+{% block head %}
+    {% block seo %}{% endblock %}
+    <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'app/pages/public-base.css' %}">
+    {% block page_css %}{% endblock %}
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+    <main class="pub">{% block content %}{% endblock %}</main>
+    {% include "app/footer.html" %}
+    {% block scripts %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,12 @@
+.v-or { display: flex; align-items: center; gap: 10px; margin: 22px 0 16px; color: var(--text-faint); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+.v-or::before, .v-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.v-mail { margin: 0 0 14px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--page); text-align: left; }
+.v-mail strong { color: var(--text-strong); word-break: break-all; }
+.v-mail p { margin: 0; text-align: left; }
+.v-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.v-link { padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.v-notice { margin: 0 0 16px; padding: 10px 12px; border: 1px solid var(--success-border); border-radius: 6px; background: var(--success-bg); color: var(--success-text); font-size: 14px; text-align: left; }
+.v-test { margin-top: 20px; padding: 12px; border: 1px dashed var(--accent); border-radius: 8px; background: var(--surface-mid); color: var(--accent-pale); font-size: 13px; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
+.v-test a { color: var(--accent-text); }
+.v-change[hidden] { display: none; }
+.verify-small { color: var(--text-faint); font-size: 12px; }

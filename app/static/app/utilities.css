@@ -1,0 +1,67 @@
+/* Small single-purpose classes used in the templates (spacing, text size and color, a few layout helpers).
+   !important so they behave like the inline styles they replaced. */
+.accent-brand { accent-color: var(--accent) !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.fs-12 { font-size: 12px !important; }
+.fs-13 { font-size: 13px !important; }
+.fs-14 { font-size: 14px !important; }
+.fs-16 { font-size: 16px !important; }
+.fs-22 { font-size: 22px !important; }
+.fs-24 { font-size: 24px !important; }
+.gap-10 { gap: 10px !important; }
+.m-0 { margin: 0 !important; }
+.maxw-280 { max-width: 280px !important; }
+.maxw-420 { max-width: 420px !important; }
+.maxw-480 { max-width: 480px !important; }
+.maxw-520 { max-width: 520px !important; }
+.maxw-560 { max-width: 560px !important; }
+.maxw-900 { max-width: 900px !important; }
+.mb-0 { margin-bottom: 0 !important; }
+.mb-4 { margin-bottom: 4px !important; }
+.mb-6 { margin-bottom: 6px !important; }
+.mb-8 { margin-bottom: 8px !important; }
+.mb-10 { margin-bottom: 10px !important; }
+.mb-12 { margin-bottom: 12px !important; }
+.mb-14 { margin-bottom: 14px !important; }
+.mb-16 { margin-bottom: 16px !important; }
+.mb-18 { margin-bottom: 18px !important; }
+.ml-12 { margin-left: 12px !important; }
+.mt-0 { margin-top: 0 !important; }
+.mt-4 { margin-top: 4px !important; }
+.mt-5 { margin-top: 5px !important; }
+.mt-6 { margin-top: 6px !important; }
+.mt-8 { margin-top: 8px !important; }
+.mt-10 { margin-top: 10px !important; }
+.mt-12 { margin-top: 12px !important; }
+.mt-14 { margin-top: 14px !important; }
+.mt-16 { margin-top: 16px !important; }
+.mt-18 { margin-top: 18px !important; }
+.mt-20 { margin-top: 20px !important; }
+.mt-26 { margin-top: 26px !important; }
+.mt-28 { margin-top: 28px !important; }
+.mt-30 { margin-top: 30px !important; }
+.mt-60 { margin-top: 60px !important; }
+.mt-80 { margin-top: 80px !important; }
+.mx-0 { margin-left: 0 !important; margin-right: 0 !important; }
+.my-6 { margin-top: 6px !important; margin-bottom: 6px !important; }
+.nowrap { white-space: nowrap !important; }
+.p-18 { padding: 18px !important; }
+.p-26 { padding: 26px !important; }
+.p-28 { padding: 28px !important; }
+.pl-11 { padding-left: 11px !important; }
+.scroll-x { overflow-x: auto !important; }
+.self-end { align-self: end !important; }
+.span-2 { grid-column: span 2 !important; }
+.text-accent { color: var(--accent-text) !important; }
+.text-center { text-align: center !important; }
+.text-danger { color: var(--danger-text) !important; }
+.text-muted { color: var(--text-muted) !important; }
+.text-soft { color: var(--text) !important; }
+.text-warn { color: var(--warning-text) !important; }
+.text-white { color: var(--text-strong) !important; }
+.w-auto { width: auto !important; }
+.w-full { width: 100% !important; }
+.row-wrap { display: flex !important; gap: 10px !important; flex-wrap: wrap !important; }
+.inline-block { display: inline-block !important; }
+.break-all { word-break: break-all !important; }
+.lh-relaxed { line-height: 1.7 !important; }

@@ -1,0 +1,70 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}Compare Analyses{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+{% endblock %}
+{% block page %}
+    {% include "app/navbar.html" %}
+
+    <main class="page-container">
+        <div class="page-header">
+            <div>
+                <h1>Compare analyses</h1>
+                <p class="subtitle">Side by side: the results first, then the numbers and assumptions behind them.</p>
+            </div>
+            <div class="header-actions"><a class="btn btn-outline" href="{% url 'deals' %}">My analyses</a></div>
+        </div>
+
+        {% if too_few %}
+            <div class="empty">
+                <p>Pick 2 to {{ max_compare }} of your analyses to compare.</p>
+                <p class="mt-14"><a class="btn btn-primary" href="{% url 'deals' %}">Choose analyses</a></p>
+            </div>
+        {% else %}
+            <div class="compare-wrap">
+                <table class="compare">
+                    <thead>
+                        <tr>
+                            <th scope="col">Analysis</th>
+                            {% for column in columns %}
+                                <th scope="col">
+                                    <a href="{% url 'dealedit' column.analysis.id %}">{{ column.analysis.name }}</a>
+                                    <span class="cell-source"><span class="type-pill">{{ column.analysis.get_analysis_type_display }}</span>{{ column.analysis.display_address|default:"No address" }}</span>
+                                </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="group"><th scope="row">Results</th>{% for column in columns %}<td></td>{% endfor %}</tr>
+                        {% for row in rows %}
+                            <tr>
+                                <th scope="row">{{ row.label }}</th>
+                                {% for cell in row.cells %}
+                                    <td class="{% if cell.primary %}primary{% endif %}{% if cell.negative %} negative{% endif %}">{{ cell.text }}{% if cell.negative %} (below 0){% endif %}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                        <tr class="group"><th scope="row">Numbers used</th>{% for column in columns %}<td></td>{% endfor %}</tr>
+                        {% for row in input_rows %}
+                            <tr>
+                                <th scope="row">{{ row.label }}</th>
+                                {% for cell in row.cells %}
+                                    <td>{{ cell.text }}{% if cell.source %}<span class="cell-source">{{ cell.source }}</span>{% endif %}</td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                        <tr class="group"><th scope="row">Assumptions</th>{% for column in columns %}<td></td>{% endfor %}</tr>
+                        <tr>
+                            <th scope="row">Blank fields and defaults</th>
+                            {% for column in columns %}
+                                <td>{% if column.assumptions %}<ul class="definitions text-warn">{% for a in column.assumptions %}<li>{{ a }}</li>{% endfor %}</ul>{% else %}None{% endif %}</td>
+                            {% endfor %}
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </main>
+    {% include "app/footer.html" %}
+{% endblock %}

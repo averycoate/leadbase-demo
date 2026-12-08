@@ -1,0 +1,17 @@
+{% load static %}{# Search engines and link previews (what shows when a link is texted or posted). Include with seo_title and seo_description, and share (a key in share_images.PAGES, or learn-<slug>). #}
+<meta name="description" content="{{ seo_description }}">
+<link rel="canonical" href="{{ site_url }}{{ request.path }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LeadBase RE">
+<meta property="og:title" content="{{ seo_title }}">
+<meta property="og:description" content="{{ seo_description }}">
+<meta property="og:url" content="{{ site_url }}{{ request.path }}">
+<meta property="og:image" content="{{ site_url }}/share/{{ share|default:'home' }}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ seo_title }}">
+<meta name="twitter:description" content="{{ seo_description }}">
+<meta name="twitter:image" content="{{ site_url }}/share/{{ share|default:'home' }}.jpg">
+{% if analytics == "plausible" %}<script defer data-domain="{{ analytics_id }}" src="https://plausible.io/js/script.js"></script>
+{% elif analytics == "cloudflare" %}<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ analytics_id }}"}'></script>{% endif %}

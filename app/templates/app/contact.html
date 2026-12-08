@@ -1,0 +1,40 @@
+{% extends "app/public_base.html" %}
+{% load static %}
+{% block title %}Contact{% endblock %}
+{% block seo %}{% include "app/seo_head.html" with seo_title="Contact LeadBase RE" share="contact" seo_description="Questions about LeadBase RE? Send us a message and a real person will get back to you." %}{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{% static 'app/pages/contact.css' %}">{% endblock %}
+{% block content %}
+<h1>Contact us</h1>
+<p class="pub-lead">Questions about LeadBase RE? Send us a message and we'll reply by email, usually within {{ settings.reply_time }}.</p>
+<div class="contact-wrap">
+    {% if sent %}
+    <div class="contact-sent" role="status"><h2>Thanks, we got your message.</h2><p>We'll reply to {% if sent_email %}<strong class="text-white">{{ sent_email }}</strong>{% else %}your email{% endif %} within {{ settings.reply_time }}. If you don't see it, check your spam folder.</p><p><a class="text-white" href="{% url 'landing_page' %}">Back to the home page</a></p></div>
+    {% else %}
+    <form method="post" class="contact-form" novalidate>
+        {% csrf_token %}
+        {% if errors.form %}<p class="err" role="alert">{{ errors.form }}</p>{% endif %}
+        <div class="contact-grid">
+            <label>Your name<input type="text" name="name" value="{{ form.name }}" maxlength="120" autocomplete="name" required>{% if errors.name %}<span class="err">{{ errors.name }}</span>{% endif %}</label>
+            <label>Email<input type="email" name="email" value="{{ form.email }}" maxlength="254" autocomplete="email" required>{% if errors.email %}<span class="err">{{ errors.email }}</span>{% endif %}</label>
+        </div>
+        <label>What's it about?
+            <select name="topic">
+                {% for key, label in topics %}
+                    <option value="{{ key }}" {% if form.topic == key %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Message<textarea name="message" rows="6" maxlength="5000" required>{{ form.message }}</textarea>{% if errors.message %}<span class="err">{{ errors.message }}</span>{% endif %}</label>
+        {% include "app/honeypot.html" %}
+        <p class="reply-note">We'll reply by email to the address above, usually within {{ settings.reply_time }}.</p>
+        <button type="submit" class="pub-btn">Send message</button>
+    </form>
+    {% endif %}
+    <aside class="contact-side" aria-labelledby="otherWays">
+        <h2 id="otherWays">Other ways to reach us</h2>
+        {% if settings.support_email %}<div class="contact-way"><span class="ico">{% include "app/icon.html" with name="mail" %}</span><div><strong>Email</strong><a href="mailto:{{ settings.support_email }}">{{ settings.support_email }}</a></div></div>{% endif %}
+        {% if user.is_authenticated %}<div class="contact-way"><span class="ico">{% include "app/icon.html" with name="chat" %}</span><div><strong>Quick question about the app?</strong>The Assistant (bottom-right corner) can answer most of them right away.</div></div>{% endif %}
+        <div class="contact-way contact-social"><div><strong>Follow along</strong>Tips, walkthroughs and updates.{% include "app/social_icons.html" with where="contact" %}</div></div>
+    </aside>
+</div>
+{% endblock %}

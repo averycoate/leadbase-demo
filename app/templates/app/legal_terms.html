@@ -1,0 +1,155 @@
+{% extends "app/legal_base.html" %}
+{% block title %}Terms of Service{% endblock %}
+{% block content %}
+<h1>Terms of Service</h1>
+<p class="updated">Last updated {{ updated }}</p>
+<p class="draft"><strong>Draft.</strong> These terms are a working draft and haven't been reviewed by a lawyer yet. Parts in <mark>[brackets]</mark> still need LeadBase RE's business details or the names of vendors not chosen yet.</p>
+
+<section class="summary" aria-labelledby="shortHeading">
+    <h2 id="shortHeading">The short version</h2>
+    <ul>
+        <li>LeadBase RE is software for finding properties, organizing leads, calling, texting, emailing and analyzing deals.</li>
+        <li><strong>You're responsible for how you contact people.</strong> Follow the calling, texting and email laws (Do Not Call lists, consent to text, quiet hours, unsubscribe requests). The tools help, but the decisions are yours.</li>
+        <li>Property and owner data comes from third parties and can be wrong or out of date. Check it before you rely on it.</li>
+        <li>The Deal Analyzer gives estimates, not financial, legal or tax advice. Contract samples are samples, not legal advice: you're responsible for what you sign.</li>
+        <li>Skip tracing is charged only when a phone number or email is found, from the allowance or packs you have.</li>
+        <li>Don't use owner data or skip tracing results for tenant screening, hiring, credit or insurance decisions.</li>
+        <li>One login is for one person, signed in on one device at a time. Each caller or teammate needs their own seat.</li>
+        <li>Paid plans renew every month until you cancel. Free trials need a card; cancel before the trial ends and you aren't charged.</li>
+        <li>If a plan ends unpaid, your account turns read-only, and it's deleted after 90 days unless you pick a plan.</li>
+        <li>Your leads, notes and lists are yours. We don't sell them.</li>
+    </ul>
+</section>
+
+<ol class="toc">
+    <li><a href="#t1">Who we are and these terms</a></li><li><a href="#t2">Your account</a></li><li><a href="#t3">Teams</a></li><li><a href="#t4">Plans, trials and payments</a></li><li><a href="#t5">Canceling and read-only accounts</a></li><li><a href="#t6">Contacting property owners</a></li><li><a href="#t7">Rules for using LeadBase RE</a></li><li><a href="#t8">Property data</a></li><li><a href="#t9">Your content</a></li><li><a href="#t10">Phone numbers</a></li><li><a href="#t11">Estimates aren't advice</a></li><li><a href="#t12">Logins, seats and sharing</a></li><li><a href="#t13">Skip tracing</a></li><li><a href="#t14">Contracts, samples and e-signatures</a></li><li><a href="#t15">AI features</a></li><li><a href="#t16">Hire a Caller</a></li><li><a href="#t17">Public pages you create</a></li><li><a href="#t18">Affiliates and reviews</a></li><li><a href="#t19">Changes to the service</a></li><li><a href="#t20">Disclaimers</a></li><li><a href="#t21">Limits on liability</a></li><li><a href="#t22">Indemnity</a></li><li><a href="#t23">Ending these terms</a></li><li><a href="#t24">Disputes</a></li><li><a href="#t25">Changes to these terms</a></li><li><a href="#t26">General</a></li><li><a href="#t27">Contact</a></li>
+</ol>
+
+<h2 id="t1">1. Who we are and these terms</h2>
+<p>LeadBase RE (“LeadBase RE”, “we”, “us”) is operated by <mark>[LLC NAME]</mark>, <mark>[BUSINESS ADDRESS]</mark>. These Terms of Service (“Terms”) are an agreement between you and us about your use of the LeadBase RE website and apps (the “Service”). By creating an account or using the Service you agree to these Terms and to our <a href="{% url 'privacy' %}">Privacy Policy</a>. If you use the Service for a business, you agree for that business, and “you” includes it.</p>
+<p>You must be at least 18 and able to enter a contract to use the Service.</p>
+
+<h2 id="t2">2. Your account</h2>
+<p>Give accurate information and keep your password secret. You're responsible for what happens under your account. Tell us right away at {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}<mark>[support email]</mark>{% endif %} if you think someone else is using it.</p>
+
+<p><strong>One account per person or business.</strong> Don't open extra accounts (yourself or through others) to get more free trials, get around plan limits, or come back after we've closed an account, unless we've agreed in writing.</p>
+
+<h2 id="t3">3. Teams</h2>
+<p>A team owner can invite people, see and manage the team's shared leads and lists, and pays for the team's plan. Things you save to a team belong to the team: if you leave or are removed, they stay with the team. Things you keep in your personal account stay yours. Team owners and admins are responsible for the people they invite.</p>
+
+<h2 id="t4">4. Plans, trials and payments</h2>
+<ul>
+    <li><strong>Plans.</strong> Each plan includes the limits shown on the pricing page and in Settings → Plan &amp; billing (leads, texts, emails, Dialer lines, people and phone numbers). When you reach a limit, the action stops until you add more or upgrade; we don't charge you for going over without asking.</li>
+    <li><strong>Unlimited Dialer hours mean fair use.</strong> Where a plan says unlimited, it's for one person's own calling: up to about {{ fair_use_dial_hours }} hours of Dialer time per person per month, which is more than full-time calling. Sharing a login, or running a call center through one seat, isn't fair use. Dialer hour packs raise that amount. If an account goes well past it, we'll reach out first and may ask you to add people or limit Dialer use. “Call from my phone” never counts toward Dialer hours.</li>
+    <li><strong>Free trial.</strong> You can explore some features for free without a card. Adding a card starts a free trial of the plan you pick, with reduced allowances. One free trial per person and per card. We remind you before the trial ends. Unless you cancel before it ends, your card is charged the plan's monthly price when it ends.</li>
+    <li><strong>Automatic renewal.</strong> Paid plans renew automatically every month and your card is charged at the start of each period until you cancel. Extra people on a team plan and monthly add-ons are added to that charge; we show the price before you add them.</li>
+    <li><strong>Upgrades, downgrades and add-ons.</strong> Upgrades start right away and you pay the price difference for the rest of the current period. Downgrades start at the next billing date. One-time add-ons are charged when you buy them and last until the end of the current period.</li>
+    <li><strong>Payment processing.</strong> Payments are handled by our payment processor <mark>[Stripe, Inc.]</mark>; we don't store your full card number.</li>
+    <li><strong>Prices and taxes.</strong> Prices are in US dollars and don't include taxes, which we add where required. We may change prices with at least 30 days' notice; the new price applies from your next billing period after that.</li>
+    <li><strong>Refunds.</strong> Payments aren't refundable except where the law requires, or where we decide to make an exception.</li>
+    <li><strong>Failed payments.</strong> If a payment fails, your account turns read-only until it's paid (see below).</li>
+</ul>
+
+<h2 id="t5">5. Canceling and read-only accounts</h2>
+<p>Cancel any time in Settings → Plan &amp; billing. You keep your plan until the end of the period you paid for (or the end of the trial), and you won't be charged again. After that, or if a payment fails, your account becomes <strong>read-only</strong>: you can see and download your data, but not change anything. If you don't pick a plan within <strong>90 days</strong>, we may delete the account and its data; we'll warn you before we do. You can also delete your account yourself in Settings at any time.</p>
+
+<h2 id="t6">6. Contacting property owners</h2>
+<p>LeadBase RE lets you call, text and email people. <strong>You are the sender and you are responsible for following every law that applies to your calls, texts and emails</strong>, including, in the United States, the Telephone Consumer Protection Act (TCPA), the Telemarketing Sales Rule and the National Do Not Call Registry, the CAN-SPAM Act, carrier rules for business texting (such as A2P 10DLC registration), and state laws (including state Do Not Call lists, calling-hour limits and mini-TCPA laws). In particular, you agree to:</p>
+<ul>
+    <li>check Do Not Call lists before calling, and honor every request to stop calling;</li>
+    <li>only text people who have given the consent the law requires, and honor STOP and other opt-out requests right away;</li>
+    <li>only call and text at allowed times in the recipient's time zone;</li>
+    <li>include the required identification and a working unsubscribe in marketing emails;</li>
+    <li>not use automated dialing, prerecorded messages or AI voices in ways the law doesn't allow;</li>
+    <li>not rotate or spoof phone numbers to hide who you are or get around spam labels or blocking;</li>
+    <li>only record calls where you have the consent the law requires (some states require everyone on the call to agree), and only leave prerecorded voicemails where the law allows;</li>
+    <li>have your own access to the National Do Not Call Registry (each business that makes sales calls needs its own) and follow state Do Not Call lists;</li>
+    <li>keep a record of each person's permission to be texted (how and when they agreed) for at least four years, and give it to us if a carrier or regulator asks;</li>
+    <li>follow the rules of each state you call, text or do business in, including stricter calling hours and texting laws, and get any license or registration a state requires to wholesale, act as a real estate agent, or telemarket (see Rules by state in the full version; that page is a starting point, not legal advice).</li>
+</ul>
+<p><strong>How texting works.</strong> Blasts and drips only text people who gave permission or texted you first. The first text to a new number has to be sent by you, one at a time, and includes who it's from and how to opt out. Numbers on Do Not Call lists or flagged as belonging to known TCPA litigators aren't texted or called. To text people who haven't given permission you must first confirm, in Marketing settings, that you're responsible for having the consent the law requires.</p>
+<p><strong>How the Dialer works.</strong> The Dialer only calls numbers from leads and lists in your account; it never makes up, randomly generates or dials numbers in sequence. You start each calling session. If you call on more than one line at a time, the Dialer connects you to the first person who answers and hangs up the other calls; if someone answers and you aren't connected within the time the law allows, that's an “abandoned” call. Telemarketing rules limit abandoned calls and may require a short recorded message on them (the Dialer's abandoned-call message). You're responsible for choosing how many lines to use and for staying within those limits. <mark>[Lawyer: confirm this description and the multi-line rules.]</mark></p>
+<p>Features such as Do Not Call flags, calling-hours warnings, permission-to-text checks and automatic opt-out handling are there to help, not to guarantee you're compliant. We may suspend calling or texting from an account that we believe is breaking these rules or getting carrier complaints, high opt-out rates or complaints from the people being contacted. We keep records of your confirmations (Do Not Call, texting and voicemail), your messages and your calling activity, and may share them with phone carriers, our providers, regulators or courts when they require it or to defend against claims.</p>
+
+<h2 id="t7">7. Rules for using LeadBase RE</h2>
+<p>Don't use the Service to: break the law or anyone's rights; harass, threaten or deceive anyone; discriminate in housing or violate fair-housing laws; send spam; upload malware; try to get into accounts or systems that aren't yours; scrape, copy or resell the property data or the Service; overload or interfere with the Service; or get around plan limits. Real estate rules differ by state (for example, some states regulate wholesaling, assigning contracts, novations or seller financing, or require a license for some activities); you're responsible for following the ones that apply to you. This includes advertising or marketing properties you have under contract but don't own, which some states regulate or limit to licensed agents.</p>
+
+<p>Also, don't: use the Service or its data to build, train or help anyone build a competing product or a data product (including AI training data); use the Service to contact people outside the United States or to handle personal information of people outside the US; or use the app while driving (pull over first; that includes Driving for Dollars).</p>
+
+<h2 id="t8">8. Property data</h2>
+<p>Property, owner and contact data comes from public records and third-party data providers, including <mark>[DATA PROVIDER]</mark>. It may be incomplete, wrong or out of date, and owners' contact details may belong to someone else. We license this data to you for your own use within the Service and in your own exports, not for resale or for building a competing product. Our data providers may require extra restrictions, which we'll show you where they apply.</p>
+
+<h2 id="t9">9. Your content</h2>
+<p>“Your content” means what you add: leads, notes, lists, scripts, recordings, messages, deal analyses and uploads. You own it. You give us permission to store, process and display it only to run and improve the Service for you, as described in the <a href="{% url 'privacy' %}">Privacy Policy</a>. You're responsible for having the right to upload it (for example, consent to record a voicemail greeting or to text someone). You can download your data any time in Settings → Download your data.</p>
+
+<p><strong>Feedback.</strong> If you send us ideas or suggestions, we may use them without owing you anything.</p>
+<p><strong>Usage statistics.</strong> We may use anonymous, combined statistics about how the Service is used (for example, how often a property shows up in searches, or which features are used most) to run and improve it. These never identify you or show your content to anyone else.</p>
+
+<h2 id="t10">10. Phone numbers</h2>
+<p>Phone numbers you get through LeadBase RE are provided through our calling and texting provider <mark>[TEXTING PROVIDER]</mark>. You can use them while your plan is active; they aren't yours to keep or transfer unless we say otherwise, and released numbers can't always be recovered. Carriers may require registration information about your business before numbers can send texts.</p>
+
+<h2 id="t11">11. Estimates aren't advice</h2>
+<p>The Deal Analyzer, values, equity figures and reports are estimates for your convenience. They aren't appraisals or financial, investment, legal or tax advice. Make your own decisions and talk to qualified professionals.</p>
+
+<h2 id="t12">12. Logins, seats and sharing</h2>
+<p>Each login is for one person. A login can be signed in on one device at a time: signing in somewhere new signs the other device out (you'll be asked first). Don't share your login. Each person who works in your account (a teammate, caller or virtual assistant) needs their own login and seat, priced as shown in Settings → Team and on the pricing page.</p>
+
+<h2 id="t13">13. Skip tracing</h2>
+<p>Skip tracing looks up an owner's phone numbers and email through our skip tracing provider <mark>[SKIP TRACE VENDOR]</mark>. Your plan includes a monthly number of skip traces, and you can buy packs. Built-in skip tracing isn't available for owners who live in California or Oregon (state data broker laws); for them, you can import results from your own provider. A skip trace counts only when at least one phone number or email is found; if nothing is found, it isn't counted. Results can be wrong, old or belong to someone else, and a number we find doesn't mean you may call or text it: check Do Not Call lists and consent rules first (section 6). <strong>You may not use skip tracing results or any owner data from LeadBase RE to decide anyone's eligibility for housing (including tenant screening), employment, credit or insurance, or for any other purpose covered by the Fair Credit Reporting Act.</strong> LeadBase RE is not a consumer reporting agency. You're responsible for following calling and texting laws (including the TCPA and Do Not Call rules) whenever you contact anyone using this data. Unused monthly skip traces don't carry over; packs last as shown when you buy them.</p>
+
+<h2 id="t14">14. Contracts, samples and e-signatures</h2>
+<ul>
+    <li><strong>Samples.</strong> The purchase agreement, offer letter and novation agreement in LeadBase RE are labeled “Sample”. You may use and change them, but they're general starting points, not legal advice, and they may not fit your state or your deal. Real estate contracts, assignments, novations and seller financing are regulated differently in each state. You're responsible for the documents you use and sign; have a local real estate attorney review them. We don't provide seller-financing documents.</li>
+    <li><strong>Your own contracts.</strong> Contracts you upload (Settings → Contracts or on a deal) are your content (section 9). You're responsible for having the right to use them.</li>
+    <li><strong>E-signatures.</strong> “Send for signature” uses your own DocuSign account, under DocuSign's terms. We send the document you choose to the signer you enter and save the signed copy to the deal. We aren't a party to your contracts.</li>
+</ul>
+
+<h2 id="t15">15. AI features</h2>
+<p>Some features use artificial intelligence from our AI provider <mark>[Anthropic]</mark> (for example, the Assistant, typed searches, repair estimates, reply drafts and summaries). AI answers can be wrong; check them before you rely on them, and review any message before you send it. What you type into an AI feature, and the page details it needs, are sent to the AI provider only to produce the answer. Plans include a monthly number of AI uses.</p>
+
+<h2 id="t16">16. Hire a Caller</h2>
+<p>If you hire a caller through LeadBase RE, the caller works on your account's leads under your direction, and these Terms (including section 6) apply to the calls they make for you. Caller prices, schedules and replacements are as shown on the Hire a Caller page and in your request. Callers you hire yourself are your own contractors or employees, not ours.</p>
+
+<h2 id="t17">17. Public pages you create</h2>
+<p>Deal sheets, deal posts and “Buyers wanted” sign-up pages can be shared by link and seen by anyone who has it. Don't put owners' private information on them, and make sure what you advertise is accurate and allowed in your state (section 7).</p>
+
+<h2 id="t18">18. Affiliates and reviews</h2>
+<p>Affiliates are paid under the affiliate terms. If you share your results or a review of LeadBase RE, be honest: don't promise income, don't present unusual results as typical, and say if you're being paid. Reviews and stories we show are from real people, describe their own experience, and aren't a promise of results.</p>
+
+<h2 id="t19">19. Changes to the service</h2>
+<p>We're always improving LeadBase RE and may add, change or remove features. If we remove something important you pay for, we'll tell you in advance where we reasonably can. We may have downtime for maintenance or problems beyond our control.</p>
+
+<h2 id="t20">20. Disclaimers</h2>
+<p>The Service is provided “as is” and “as available”. To the extent the law allows, we disclaim all warranties, express or implied, including merchantability, fitness for a particular purpose, accuracy and non-infringement. We don't promise the Service will be uninterrupted or error-free, or that you'll close deals using it.</p>
+
+<h2 id="t21">21. Limits on liability</h2>
+<p>To the extent the law allows: we aren't liable for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue, data or deals; and our total liability for any claim about the Service is limited to the amount you paid us in the 12 months before the claim. Some places don't allow these limits, so they may not all apply to you.</p>
+
+<h2 id="t22">22. Indemnity</h2>
+<p>You agree to defend and compensate us for claims, fines and costs (including reasonable lawyers' fees) that come from your content, your calls, texts and emails, or your breaking these Terms or the law.</p>
+
+<h2 id="t23">23. Ending these terms</h2>
+<p>You can stop using the Service and delete your account at any time. We may suspend or close accounts that break these Terms, put others at risk, or go unpaid, with notice where reasonable. Sections that by their nature should continue (such as payment owed, disclaimers, liability limits and indemnity) continue after the Terms end.</p>
+
+<p>We may also suspend calling, texting or other features right away if a court, government agency, phone carrier or industry body requires it or asks us to, or if we believe an account is being used for fraud or against the law.</p>
+
+<h2 id="t24">24. Disputes</h2>
+<p>These Terms are governed by the laws of the State of <mark>[state]</mark>, without regard to its conflict-of-law rules. Before filing a claim, please contact us so we can try to resolve it informally. Any dispute will be handled in the state or federal courts located in <mark>[county, state]</mark>, unless your local law gives you the right to bring it where you live. Any claim about the Service must be brought within one year after it arises, unless the law gives you longer.</p>
+<p><mark>[Draft for the lawyer to decide on: <strong>Arbitration and class-action waiver.</strong> Except for small-claims cases and claims about unpaid fees, any dispute will be resolved by binding individual arbitration under the rules of the American Arbitration Association, not in court, and neither of us will bring or join a class or representative action. You can opt out of arbitration by emailing us within 30 days of first agreeing to these Terms.]</mark></p>
+
+<h2 id="t25">25. Changes to these terms</h2>
+<p>We may update these Terms. If the changes are material, we'll tell you in the app and ask you to agree again before you continue. The date at the top shows the latest version.</p>
+
+<h2 id="t26">26. General</h2>
+<ul>
+    <li><strong>Notices:</strong> we may send notices to the email on your account; you can reach us at the contact details below.</li>
+    <li><strong>Transfer:</strong> you can't transfer your account or these Terms without our OK. We may transfer them if LeadBase RE is sold, merged or reorganized.</li>
+    <li><strong>Things outside our control:</strong> we aren't responsible for delays or failures caused by events beyond our reasonable control (for example, outages at our providers, carriers or the internet, natural disasters or government action).</li>
+    <li><strong>Other services:</strong> services we work with or that you connect (such as Stripe, DocuSign or Google Calendar) have their own terms.</li>
+    <li><strong>The whole agreement:</strong> these Terms, the Privacy Policy and anything you agree to when you buy (like a plan or pack) are the whole agreement between us. If part of these Terms can't be enforced, the rest still applies. If we don't enforce something right away, we haven't given up the right to.</li>
+</ul>
+
+<h2 id="t27">27. Contact</h2>
+<p>You can also use our <a href="{% url 'contact' %}">Contact page</a>.</p>
+<p>Questions? Email {% if support_email %}<a href="mailto:{{ support_email }}">{{ support_email }}</a>{% else %}<mark>[support email]</mark>{% endif %} or write to {% if business_name_address %}{{ business_name_address }}{% else %}<mark>[legal business name, business address]</mark>{% endif %}.</p>
+{% endblock %}

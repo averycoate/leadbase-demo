@@ -1,0 +1,16 @@
+{% extends "app/base.html" %}
+{% load static %}
+{% block title %}Account deleted{% endblock %}
+{% block stylesheets %}{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'app/deals.css' %}">
+{% endblock %}
+{% block page %}
+    <main class="page-container maxw-520 mt-80">
+        <section class="card p-28">
+            <h1 class="fs-22">Your account has been deleted</h1>
+            <p class="subtitle mt-8 mb-18 mx-0">Everything in it has been erased. Thanks for using LeadBase RE.</p>
+            <a class="btn" href="{% url 'landing_page' %}">Go to the home page</a>
+        </section>
+    </main>
+{% endblock %}

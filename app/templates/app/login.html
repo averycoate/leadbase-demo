@@ -1,0 +1,49 @@
+{% extends "app/auth_base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+            <h1>Welcome Back</h1>
+            <p>Log in to your account to continue.</p>
+
+            {% if kicked %}<p class="login-error" role="alert">You were logged out because your account was used somewhere else.</p>{% endif %}
+            {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+            <form method="POST">
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        value="{{ username }}"
+                        autocomplete="username"
+                        required
+                        {% if not username %}autofocus{% endif %}
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required
+                        {% if username %}autofocus{% endif %}
+                    >
+                </div>
+
+                <span class="forgot-link"><a href="{% url 'passwordreset' %}">Forgot password?</a></span>
+                {% if turnstile_key %}<div class="cf-turnstile turnstile-box" data-sitekey="{{ turnstile_key }}" data-theme="dark" data-size="flexible"></div>{% endif %}
+                <button type="submit" class="login-button">Log In</button>
+            </form>
+            {% if turnstile_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
+
+            <div class="register-link">
+                Don't have an account? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create one</a>
+            </div>
+{% endblock %}

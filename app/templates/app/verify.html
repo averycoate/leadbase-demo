@@ -1,0 +1,38 @@
+{% extends "app/auth_base.html" %}
+{% load static %}
+{% block title %}Confirm your account{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'app/pages/verify.css' %}">
+<h1>Confirm it's you</h1>
+<p>One quick step before you start: confirm your email.</p>
+{% if notice %}<p class="v-notice" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+
+<div class="v-mail">
+    <p>We emailed a link to <strong>{{ email }}</strong>. Open it and click the link (it works for {{ link_days }} days). Check spam if you don't see it.</p>
+    <div class="v-row">
+        <form method="POST">{% csrf_token %}<button class="v-link" name="action" value="resend">Send it again</button></form>
+        <button type="button" class="v-link" id="vChangeToggle">Wrong email?</button>
+    </div>
+    <form method="POST" class="v-change mt-12" id="vChange" hidden>
+        {% csrf_token %}<input type="hidden" name="action" value="change_email">
+        <div class="form-group"><label for="vEmail">New email</label><input type="email" id="vEmail" name="email" autocomplete="email" required></div>
+        <button type="submit" class="login-button">Send the link there</button>
+    </form>
+</div>
+
+{% if test %}
+<div class="v-test" role="note"><strong>Test mode:</strong> emails aren't really sent while the site runs on your computer.
+    {% if test.link %}The email is printed in the terminal running the server, or just <a href="{{ test.link }}">open the confirmation link</a>.{% endif %}</div>
+{% endif %}
+
+<div class="register-link"><a href="{% url 'logout' %}" onclick="event.preventDefault(); document.getElementById('vLogout').submit();">Log out</a></div>
+<form method="POST" action="{% url 'logout' %}" id="vLogout" hidden>{% csrf_token %}</form>
+<script>
+    document.getElementById("vChangeToggle").addEventListener("click", () => {
+        const box = document.getElementById("vChange");
+        box.hidden = !box.hidden;
+        if (!box.hidden) document.getElementById("vEmail").focus();
+    });
+</script>
+{% endblock %}

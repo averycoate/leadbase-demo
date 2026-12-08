@@ -1,0 +1,33 @@
+{% extends "app/settings_base.html" %}
+{% block title %}Deal Analyzer settings{% endblock %}
+{% block content %}
+<h1>Deal Analyzer</h1>
+<p class="subtitle">The numbers every new analysis starts with, so you don't retype your usual assumptions. They're still labeled “Assumption” on each analysis and you can change them there.</p>
+{% if message %}<p class="notice" role="status">{{ message }}</p>{% endif %}
+{% if errors %}<p class="notice error" role="alert">Fix the highlighted fields.</p>{% endif %}
+<form method="POST" class="card s-card">
+    {% csrf_token %}
+    <div class="s-grid">
+        <div class="field"><label for="dealType">New analyses start as</label><select class="text-input" id="dealType" name="deal_type">
+            {% for value, label in analysis_types %}
+                <option value="{{ value }}" {% if value == prefs.deal_type %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select></div>
+    </div>
+    <h2 class="mt-18">Starting assumptions</h2>
+    <p class="s-help">Leave a box empty to start that field blank.</p>
+    <div class="s-grid">
+        {% for f in fields %}
+            <div class="field{% if f.error %} has-error{% endif %}">
+                <label for="d_{{ f.key }}">{{ f.label }}</label>
+                <div class="input-wrap">
+                    <input class="pl-11" id="d_{{ f.key }}" name="{{ f.key }}" value="{{ f.value }}" inputmode="decimal" autocomplete="off">
+                    <span class="unit" aria-hidden="true">{% if f.kind == "years" %}yrs{% else %}%{% endif %}</span>
+                </div>
+                {% if f.error %}<span class="field-error">{{ f.error }}</span>{% elif f.built_in %}<span class="field-hint">Built-in default: {{ f.built_in }}{% if f.kind == "years" %} yrs{% else %}%{% endif %}</span>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="s-actions"><button class="btn btn-primary">Save</button></div>
+</form>
+{% endblock %}

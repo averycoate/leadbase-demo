@@ -1,0 +1,35 @@
+{% if f.kind == "include" %}{% include f.template %}{% else %}
+<div class="filter-group{% if f.css %} {{ f.css }}{% endif %}">
+{% if f.kind == "input" %}
+    <label>{{ f.label }}</label>
+    <input type="{{ f.type }}" name="{{ f.name }}" id="{{ f.name }}"{% if f.placeholder %} placeholder="{{ f.placeholder }}"{% endif %}>
+{% elif f.kind == "checks" %}
+    <label>{{ f.label }}</label>
+    <div class="checkbox-group" role="group" aria-label="{{ f.aria }}" data-multiselect data-placeholder="{{ f.placeholder }}">
+        {% for value, text in f.options %}
+            <label class="filter-check"><input type="checkbox" name="{{ f.name }}" value="{{ value }}"> {{ text }}</label>
+        {% endfor %}
+    </div>
+{% elif f.kind == "range" %}
+    <label>{{ f.label }}</label>
+    <div class="range-inputs">
+        <input type="number" name="{{ f.name }}_min" id="{{ f.name }}_min"{% if f.placeholders.0 %} placeholder="{{ f.placeholders.0 }}"{% endif %}{% if f.step %} step="{{ f.step }}"{% endif %}>
+        <span>—</span>
+        <input type="number" name="{{ f.name }}_max" id="{{ f.name }}_max"{% if f.placeholders.1 %} placeholder="{{ f.placeholders.1 }}"{% endif %}{% if f.step %} step="{{ f.step }}"{% endif %}>
+    </div>
+{% elif f.kind == "dates" %}
+    <label>{{ f.label }} From</label>
+    <input type="date" name="{{ f.name }}_min" id="{{ f.name }}_min">
+
+    <label>{{ f.label }} To</label>
+    <input type="date" name="{{ f.name }}_max" id="{{ f.name }}_max">
+{% elif f.kind == "select" %}
+    <label{% if f.label_for %} for="{{ f.name }}"{% endif %}>{{ f.label }}</label>
+    <select name="{{ f.name }}" id="{{ f.name }}">
+        {% for value, text in f.options %}
+            <option value="{{ value }}">{{ text }}</option>
+        {% endfor %}
+    </select>
+{% endif %}
+</div>
+{% endif %}

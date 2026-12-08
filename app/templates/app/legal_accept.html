@@ -1,0 +1,17 @@
+{% extends "app/legal_base.html" %}
+{% block title %}Please review our terms{% endblock %}
+{% block content %}
+<section class="card p-26 mt-30">
+    <h1 class="fs-24">{% if first_time %}Please review our terms{% else %}We updated our terms{% endif %}</h1>
+    <p class="updated">Version of {{ updated }}</p>
+    {% if not first_time %}<p><strong>What changed:</strong> {{ what_changed }}</p>{% endif %}
+    <p>To keep using LeadBase RE, please read and agree to the <a href="{% url 'terms' %}" target="_blank" rel="noopener">Terms of Service</a> and <a href="{% url 'privacy' %}" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form method="POST">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+        <label class="check-line agree-line"><input class="accent-brand mt-5" type="checkbox" name="agree"> <span class="text-soft">I agree to the Terms of Service and Privacy Policy.</span></label>
+        <div class="row-wrap"><button class="btn btn-primary">Continue</button></div>
+    </form>
+    <form class="mt-12" method="POST" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-small" type="submit">Log out instead</button></form>
+</section>
+{% endblock %}
