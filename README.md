@@ -2,6 +2,7 @@
 
 > **Portfolio project.** You're welcome to look around and run it, but please don't copy or reuse the code.
 > This is the public version. The full app is available on request.
+> To request access, reach out through the contact links on my GitHub profile.
 
 LeadBase RE is a web app for people who find and work off-market real estate deals. This version has Build a List and
 the Deal Analyzer. The other parts (CRM, Dialer, texting and email, Contracts, teams and reports) are still in the
